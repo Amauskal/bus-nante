@@ -25,7 +25,9 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 .flot{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 16px #0002}
-#barre{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px;align-items:flex-start;max-width:calc(100% - 70px)}
+#barre{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;max-width:calc(100% - 70px)}
+#ligneChip{border-radius:18px;padding:4px 8px 4px 4px;min-height:36px;display:flex;align-items:center;gap:6px;font-size:16px;color:var(--soft)}
+#ligneChip[hidden]{display:none}
 .menu{position:relative;flex:none}
 #etat{font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px;border-radius:18px;padding:7px 14px;min-height:36px;align-items:center}
 #etat span{white-space:nowrap}
@@ -33,7 +35,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 .err{color:var(--hot)}
 button{font:inherit;cursor:pointer;color:inherit}
 #menuBtn{width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
-#menuPanneau{position:absolute;left:0;top:44px;min-width:230px;border-radius:12px;padding:12px;display:grid;gap:10px}
+#menuPanneau{position:absolute;left:0;top:44px;width:min(300px,calc(100vw - 24px));max-height:calc(100svh - 90px);overflow:auto;border-radius:12px;padding:12px;display:grid;gap:10px}
+.mdet summary{cursor:pointer;font-size:14px;font-weight:500;min-height:32px;display:flex;align-items:center}
+.mdet .legende{margin-top:6px}
+.sources{font-size:12px;color:var(--soft);margin:6px 0 0}
 #menuPanneau[hidden]{display:none}
 .mt{font-size:12px;color:var(--soft)}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
@@ -44,7 +49,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
 #carteBox{position:relative;min-height:0}
 #carte{position:absolute;inset:0;background:var(--panel)}
-aside{border-left:1px solid var(--line);background:var(--bg);overflow-y:auto;padding:14px 18px 24px;display:flex;flex-direction:column;gap:20px}
+aside{border-left:1px solid var(--line);background:var(--bg);overflow-y:auto;padding:0 18px 24px;display:flex;flex-direction:column;gap:20px}
+#tete{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;gap:10px;padding:14px 0 6px}
+.recherche{position:relative}
+.poignee{display:none}
 h2{font:700 16px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 h2 .nb{font:600 12px Inter,sans-serif;background:var(--hot);color:#fff;border-radius:99px;padding:1px 8px}
 label.t{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
@@ -53,8 +61,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid
 .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .puce{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px}
 .puce:hover{border-color:var(--soft)}
-#moi{position:absolute;right:12px;bottom:36px;z-index:2;border:1px solid var(--line);border-radius:99px;padding:10px 16px;min-height:44px;background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 4px 16px #0003;display:flex;align-items:center;gap:8px}
-#moi::before{content:"";width:10px;height:10px;border-radius:50%;background:#2f7cf6;box-shadow:0 0 0 3px #2f7cf655}
+#moi{position:absolute;right:12px;bottom:40px;z-index:2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0}
 .rangee:empty{display:none}
 .liste{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .liste:empty{display:none}
@@ -118,7 +125,7 @@ footer{font-size:12px;color:var(--soft);margin-top:auto}
 .pop li{display:flex;gap:8px;align-items:center;padding:2px 0}
 .pop li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
 .pop li b{white-space:nowrap}
-.onglets{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;position:sticky;top:-14px;z-index:4;box-shadow:0 0 0 6px var(--bg)}
+.onglets{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px}
 .onglets button{flex:1;border:0;background:none;border-radius:9px;padding:8px;min-height:40px;font-weight:600;color:var(--soft)}
 .onglets button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
 .vue{display:flex;flex-direction:column;gap:20px}
@@ -171,7 +178,26 @@ select,input[type=datetime-local]{font:16px Inter,sans-serif;padding:8px 10px;bo
 .lien.fort{color:var(--ink);font-weight:600}
 .dernier{font-size:13px;color:var(--warn);margin:10px 0 0;display:grid;gap:4px}
 .dernier .mini{vertical-align:middle;padding-top:0}
-@media (max-width:760px){body{overflow:auto}main{display:block;height:auto}#carteBox{height:58svh}aside{border-left:0;overflow:visible}#moi{bottom:64px}.onglets{top:0}}
+.x2{background:none;border:0;color:var(--soft);font-size:22px;line-height:1;min-width:40px;min-height:40px}
+.choixL{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.choixL button{border:0;background:none;padding:2px;min-height:36px}
+details.plie>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:500;border-bottom:1px solid var(--line)}
+details.plie>summary::-webkit-details-marker{display:none}
+details.plie>summary::after{content:"›";font-size:22px;color:var(--soft);transition:transform .2s}
+details.plie[open]>summary::after{transform:rotate(90deg)}
+@media (max-width:760px){
+main{display:block}
+#carteBox{position:fixed;inset:0}
+aside{position:fixed;left:0;right:0;bottom:0;z-index:5;height:var(--vis,150px);max-height:calc(100svh - 56px);border-left:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 28px #0003;padding:0 16px 24px;transition:height .25s ease;overscroll-behavior:contain}
+aside.glisse{transition:none}
+#tete{padding-top:0}
+.poignee{display:grid;place-items:center;height:28px;margin:0 -16px;cursor:grab;touch-action:none}
+.poignee i{width:42px;height:5px;border-radius:3px;background:var(--line)}
+#moi{position:fixed;bottom:calc(var(--vis,150px) + 40px);transition:bottom .25s ease}
+body.glisse #moi{transition:none}
+.maplibregl-ctrl-top-right{display:none}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--vis,150px)}
+}
 </style>
 </head>
 <body>
@@ -184,19 +210,42 @@ select,input[type=datetime-local]{font:16px Inter,sans-serif;padding:8px 10px;bo
         <div id="menuPanneau" class="flot" hidden>
           <div class="mt">Thème</div>
           <div class="seg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Clair</button><button type="button" data-th="dark">Sombre</button></div>
+          <div class="mt">Sur la carte</div>
+          <div class="calques" style="margin-top:0">
+            <label><input type="checkbox" id="cArrets" checked> Arrêts</label>
+            <label><input type="checkbox" id="cVelos"> Vélos en libre-service</label>
+            <label><input type="checkbox" id="cTrafic"> Trafic routier</label>
+          </div>
           <button id="maj" type="button">Actualiser maintenant</button>
           <div class="mt" id="majInfo"></div>
+          <details class="mdet"><summary>Légende</summary>
+          <div class="legende">
+      <span><i class="pt" style="background:#1d6fb8;border:2px solid #fff;box-shadow:0 0 0 5px #1d6fb840"></i>Position GPS réelle (flux Zenbus, lignes de périphérie et de nuit)</span>
+      <span><i class="pt" style="border:3px solid #1d6fb8"></i>Position estimée le long du tracé, d'après les horaires en temps réel</span>
+      <span><i class="pt" style="background:#2a9d8f;border:2px solid #fff"></i>Station vélo (nombre de vélos disponibles)</span>
+      <span><span class="mini"><span class="badge pert" style="background:#1d6fb8;color:#fff">C1</span></span>Point rouge : perturbation en cours sur la ligne (survol pour le titre, détail dans Perturbations)</span>
+      <span><i class="pt" style="height:6px;border-radius:3px;background:linear-gradient(90deg,#3cb371 33%,#f5a623 33% 66%,#e8452c 66%)"></i>Trafic routier (si activé) : fluide, dense, saturé ; bordeaux = bloqué</span>
+          </div>
+          </details>
+          <details class="mdet"><summary>Sources et mentions</summary>
+            <p class="sources">Données : Nantes Métropole / Naolib (Licence Ouverte 2.0, via transport.data.gouv.fr), Zenbus, vélos Naolib (GBFS), itinéraires Transitous, adresses IGN (Géoplateforme), trafic routier Nantes Métropole (ODbL). Tracés et fond de carte © contributeurs OpenStreetMap, OpenFreeMap, OpenMapTiles. Usage personnel, page non officielle. Réseau du <span id="datebase"></span> : relancer <code>construire.py</code> si des arrêts ou tracés manquent.</p>
+          </details>
         </div>
       </div>
       <div id="etat" class="flot" aria-live="polite"><span>Chargement des flux…</span></div>
+      <button id="ligneChip" class="flot" type="button" hidden></button>
     </div>
     <div id="suivi" aria-live="polite"></div>
-    <button id="moi" type="button">Autour de moi</button>
+    <button id="moi" class="flot" type="button" aria-label="Autour de moi" title="Autour de moi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="#2f7cf6" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   </div>
-  <aside>
-    <div class="onglets" role="tablist">
+  <aside id="feuille">
+    <div id="tete">
+      <div class="poignee" id="poignee" aria-hidden="true"><i></i></div>
+      <div class="recherche"><input id="q" type="search" autocomplete="off" placeholder="Arrêt ou adresse…" aria-label="Chercher un arrêt ou une adresse"><ul class="liste sl" id="sugg"></ul></div>
+      <div class="onglets" role="tablist">
       <button type="button" role="tab" data-v="passages" aria-selected="true">Passages</button>
       <button type="button" role="tab" data-v="trajet" aria-selected="false">Itinéraire</button>
+    </div>
     </div>
     <div class="vue" id="vueTrajet" hidden>
       <section>
@@ -225,44 +274,24 @@ select,input[type=datetime-local]{font:16px Inter,sans-serif;padding:8px 10px;bo
       <section id="resultats"></section>
     </div>
     <div class="vue" id="vuePassages">
-    <section>
-      <div class="rangee" id="favoris"></div>
-      <ul class="liste" id="proches"></ul>
-      <p class="vide" id="moiMsg" hidden></p>
-    </section>
-    <section>
-      <h2>Prochains passages</h2>
-      <label class="t" for="q">Chercher un arrêt</label>
-      <input id="q" type="search" placeholder="Commerce, Gare SNCF, Haluchère…" autocomplete="off">
-      <ul class="liste" id="sugg"></ul>
-      <div id="passages"></div>
-    </section>
-    <section id="vehicule" hidden></section>
-    <section>
-      <h2>Lignes sur la carte</h2>
-      <div id="lignes"><p class="vide">Aucun véhicule pour l'instant.</p></div>
-      <button class="lien" id="toutes" type="button">Afficher toutes les lignes</button>
-      <div class="calques">
-        <label><input type="checkbox" id="cArrets" checked> Arrêts</label>
-        <label><input type="checkbox" id="cVelos"> Vélos en libre-service</label>
-        <label><input type="checkbox" id="cTrafic"> Trafic routier</label>
-      </div>
-    </section>
-    <section>
-      <h2>Perturbations <span class="nb" id="nbAl" hidden></span></h2>
-      <div id="alertes"><p class="vide">Chargement…</p></div>
-    </section>
-    <section class="legende">
-      <span><i class="pt" style="background:#1d6fb8;border:2px solid #fff;box-shadow:0 0 0 5px #1d6fb840"></i>Position GPS réelle (flux Zenbus, lignes de périphérie et de nuit)</span>
-      <span><i class="pt" style="border:3px solid #1d6fb8"></i>Position estimée le long du tracé, d'après les horaires en temps réel</span>
-      <span><i class="pt" style="background:#2a9d8f;border:2px solid #fff"></i>Station vélo (nombre de vélos disponibles)</span>
-      <span><span class="mini"><span class="badge pert" style="background:#1d6fb8;color:#fff">C1</span></span>Point rouge : perturbation en cours sur la ligne (survol pour le titre, détail dans Perturbations)</span>
-      <span><i class="pt" style="height:6px;border-radius:3px;background:linear-gradient(90deg,#3cb371 33%,#f5a623 33% 66%,#e8452c 66%)"></i>Trafic routier (si activé) : fluide, dense, saturé ; bordeaux = bloqué</span>
-    </section>
+      <section id="adresseBox" hidden></section>
+      <section>
+        <div class="rangee" id="favoris"></div>
+        <ul class="liste" id="proches"></ul>
+        <p class="vide" id="moiMsg" hidden></p>
+      </section>
+      <section><div id="passages"></div></section>
+      <section id="vehicule" hidden></section>
+      <section>
+        <h2>Lignes en circulation</h2>
+        <div id="lignes"><p class="vide">Aucun véhicule pour l'instant.</p></div>
+        <button class="lien" id="toutes" type="button">Afficher toutes les lignes</button>
+      </section>
+      <section>
+        <h2>Perturbations <span class="nb" id="nbAl" hidden></span></h2>
+        <div id="alertes"><p class="vide">Chargement…</p></div>
+      </section>
     </div>
-    <footer>
-      Données : Nantes Métropole / Naolib (Licence Ouverte 2.0, via transport.data.gouv.fr), Zenbus, vélos Naolib (GBFS), itinéraires Transitous, adresses IGN (Géoplateforme), trafic routier Nantes Métropole (ODbL). Tracés et fond de carte © contributeurs OpenStreetMap, OpenFreeMap, OpenMapTiles. Usage personnel, page non officielle. Réseau du <span id="datebase"></span> : relancer <code>construire.py</code> si des arrêts ou tracés manquent.
-    </footer>
   </aside>
 </main>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -357,7 +386,7 @@ let filtre=new Set(mem.get("lignes",[]));
 let station=mem.get("station",null);
 let favoris=mem.get("favoris",[]);
 let suivi=null,suiviCam=true,dernVeh=[];
-let trajetLignes=new Set();
+let trajetLignes=new Set(),ligneSel=null,popupL=null,adresse=null;
 let velosInfo=null,velosStat=new Map(),errV="";
 let afficherVelos=mem.get("velos",false),afficherArrets=mem.get("arrets",true);
 $("#cVelos").checked=afficherVelos;$("#cArrets").checked=afficherArrets;
@@ -402,7 +431,7 @@ async function restyle(){appliquerTheme();if(!map||sombre===mapSombre)return;map
 mq.addEventListener("change",restyle);
 const fermerMenu=()=>{$("#menuPanneau").hidden=true;$("#menuBtn").setAttribute("aria-expanded","false")};
 $("#menuPanneau").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;theme=b.dataset.th;mem.set("theme",theme);restyle()});
-$("#menuBtn").addEventListener("click",e=>{e.stopPropagation();const p=$("#menuPanneau");p.hidden=!p.hidden;$("#menuBtn").setAttribute("aria-expanded",String(!p.hidden))});
+$("#menuBtn").addEventListener("click",e=>{e.stopPropagation();const p=$("#menuPanneau");p.hidden=!p.hidden;$("#menuBtn").setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden)empiler("menu")});
 document.addEventListener("click",e=>{if(!e.target.closest(".menu"))fermerMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fermerMenu()});
 const PAL={clair:{bg:"#f3f2ee",eau:"#b7d0db",parc:"#dde7d6",bois:"#d6e1cf",res:"#ecebe6",bat:"#e4e2dc",rue:"#ffffff",bord:"#dcdad3",lab:"#4b5862",halo:"#f3f2ee",cas:"#ffffff",arret:"#ffffff",arretB:"#22323a",txt:"#10202a",dim:"#d5d8d8"},
@@ -432,7 +461,7 @@ for(const[r,polys]of Object.entries(TR)){const R=DATA.R[r];if(!R)continue;const 
   for(const p of polys)fcLignes.features.push({type:"Feature",properties:{id:r,n:R[0],c:"#"+R[1],ml:mel(R[1],"f3f2ee",.7),md:mel(R[1],"11171a",.7),t,s:t===0?3:t===1?2:1},geometry:{type:"LineString",coordinates:p.map(([a,o])=>[o,a])}})}
 const fcArrets={type:"FeatureCollection",features:DATA.S.map((s,i)=>point(s[2],s[1],{i,nom:s[0]}))};
 let map=null,carteOK=false,positionMoi=null;
-const selection=()=>{const sel=new Set(filtre);if(suivi?.l)sel.add(suivi.l.n);if(station!=null&&DATA.S[station])for(const r of DATA.S[station][3]){const n=DATA.R[r]?.[0];if(n)sel.add(n)}for(const n of trajetLignes)sel.add(n);return sel};
+const selection=()=>{const sel=new Set(filtre);if(ligneSel)sel.add(ligneSel);if(suivi?.l)sel.add(suivi.l.n);if(station!=null&&DATA.S[station])for(const r of DATA.S[station][3]){const n=DATA.R[r]?.[0];if(n)sel.add(n)}for(const n of trajetLignes)sel.add(n);return sel};
 const couleurL=()=>{const sel=selection(),P=pal();return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["get","c"],P.dim]:["match",["get","t"],0,["get","c"],1,["get","c"],["get",sombre?"md":"ml"]]};
 const triL=()=>{const sel=selection();return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["+",10,["get","s"]],["get","s"]]:["get","s"]};
 function filtreVeh(){if(!filtre.size)return null;const f=["in",["get","n"],["literal",[...filtre]]];return suivi?["any",f,["==",["get","k"],suivi.k]]:f}
@@ -462,8 +491,10 @@ function calques(){
   map.addLayer({id:"veh-num",type:"symbol",source:"veh",minzoom:12,layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":["case",[">",["length",["get","n"]],2],10,11],"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":["case",["==",["get","g"],1],["get","f"],P.txt]}});
   map.addLayer({id:"veh-alerte",type:"circle",source:"veh",minzoom:11,filter:["==",["get","a"],1],paint:{"circle-radius":4.5,"circle-color":"#ff5a4e","circle-stroke-color":"#ffffff","circle-stroke-width":1.5,"circle-translate":[10,-10]}});
   map.addLayer({id:"veh-suivi",type:"circle",source:"veh",filter:["==",["get","k"],""],paint:{"circle-radius":["interpolate",["linear"],["zoom"],10,11,13,19],"circle-opacity":0,"circle-stroke-color":"#ff5a4e","circle-stroke-width":3}});
+  map.addSource("adr",{type:"geojson",data:vide});
+  map.addLayer({id:"adr",type:"circle",source:"adr",paint:{"circle-radius":9,"circle-color":"#ff5a4e","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
   map.addLayer({id:"moi",type:"circle",source:"moi",paint:{"circle-radius":8,"circle-color":"#2f7cf6","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
-  carteOK=true;majFiltres();dessinerCarte();majVelosCarte();majSel();majMoi();majTrajetCarte(false)}
+  carteOK=true;majFiltres();dessinerCarte();majVelosCarte();majSel();majMoi();majAdr();majTrajetCarte(false)}
 function majFiltres(){if(!carteOK)return;
   for(const id of["lignes","navibus"])map.setPaintProperty(id,"line-color",couleurL());for(const id of["lignes","lignes-cas"])map.setLayoutProperty(id,"line-sort-key",triL());
   const f=filtreVeh(),g=["==",["get","g"],1];
@@ -496,7 +527,7 @@ function carteSuivi(v){
     `<div class="act">${suiviCam?"":'<button class="lien" data-a="centre" type="button">Recentrer</button>'}<button class="lien" data-a="stop" type="button">Ne plus suivre</button></div>`;
   const box=$("#vehicule");box.hidden=false;
   box.innerHTML=`<h2>${badge(v.l)} vers ${esc(v.dest||"?")}</h2>`+(v.arrets.length?`<ul class="arrets" style="--c:#${esc(v.l.bg)}">${v.arrets.slice(0,30).map(([n,t])=>`<li><span>${esc(n)}</span><span>${hhmm(t)}</span></li>`).join("")}</ul>`:'<p class="vide">Pas d\'horaires pour la suite du trajet.</p>')}
-function suivre(k){const v=dernVeh.find(x=>x.k===k);if(!v)return;suivi={k,l:v.l};suiviCam=true;$("#suivi").classList.add("on");majFiltres();dessinerCarte();alertesHTML()}
+function suivre(k){const v=dernVeh.find(x=>x.k===k);if(!v)return;suivi={k,l:v.l};suiviCam=true;empiler("suivi");feuille("bas",false);$("#suivi").classList.add("on");majFiltres();dessinerCarte();alertesHTML()}
 function arreterSuivi(){suivi=null;$("#suivi").classList.remove("on");$("#vehicule").hidden=true;majFiltres()}
 $("#suivi").addEventListener("click",e=>{const a=e.target.dataset.a;if(a==="stop")arreterSuivi();if(a==="centre"){suiviCam=true;dessinerCarte()}});
 
@@ -514,43 +545,37 @@ const alertesActives=()=>{const now=maintenant(),m=new Map(),ord=r=>DATA.R[r]?.[
   const out=[...m.values()];for(const a of out)a.lignes.sort((p,q)=>ord(p)-ord(q));return out};
 function passages(){
   const box=$("#passages");
-  if(station==null||!DATA.S[station]){box.innerHTML='<p class="vide">Choisissez un arrêt (recherche, favori ou clic sur la carte) pour voir les départs en temps réel.</p>';return}
+  if(station==null||!DATA.S[station]){box.innerHTML='<p class="vide">Touchez un arrêt sur la carte, ou cherchez-le ci-dessus, pour voir ses prochains départs.</p>';return}
   const st=DATA.S[station],rows=rowsStation(station,5400),fav=favoris.includes(station);
   const touchees=new Set(alertesActives().flatMap(a=>a.lignes));const pert=st[3].filter(r=>touchees.has(r)).map(r=>DATA.R[r]?.[0]).filter(Boolean);
   box.innerHTML=`<div class="arret"><strong>${esc(st[0])}</strong><button class="etoile" id="etoile" type="button" aria-pressed="${fav}" aria-label="${fav?"Retirer des favoris":"Ajouter aux favoris"}" title="${fav?"Retirer des favoris":"Ajouter aux favoris"}">${fav?"★":"☆"}</button></div>`+
-    `<div style="margin-top:6px">${minis(st[3])}</div>`+(pert.length?`<p class="note">Perturbation en cours sur ${esc(pert.join(", "))} (voir Perturbations).</p>`:"")+
+    `<div style="margin-top:6px">${minis(st[3])}</div><div class="rangee" style="margin-top:10px"><button class="puce" type="button" data-it="arr" data-s="${station}">Y aller</button><button class="puce" type="button" data-it="dep" data-s="${station}">Partir d'ici</button></div>`+(pert.length?`<p class="note">Perturbation en cours sur ${esc(pert.join(", "))} (voir Perturbations).</p>`:"")+
     (rows.length?`<ul class="dep">${rows.slice(0,18).map(r=>`<li>${badge(r.l)}<span class="dest">${esc(r.dest)}</span><span class="quand"><b>${dans(r.t)}</b><small>${hhmm(r.t)}${r.d!=null&&Math.abs(r.d)>=60?` · <span class="${r.d>0?"retard":""}">${r.d>0?"+":"−"}${Math.round(Math.abs(r.d)/60)} min</span>`:""}</small></span></li>`).join("")}</ul>`
     :'<p class="vide">Aucun passage connu dans l\'heure et demie à venir. Le flux ne couvre que les courses proches.</p>')+
     derniersHTML(station)+'<button class="lien" id="oublier" type="button">Fermer cet arrêt</button>'}
 function favorisHTML(){
   $("#favoris").innerHTML=favoris.filter(i=>DATA.S[i]).map(i=>`<button class="puce" type="button" data-s="${i}">★ ${esc(DATA.S[i][0])}</button>`).join("")}
 function choisir(i,zoom){
-  station=i;mem.set("station",i);$("#q").value="";$("#sugg").innerHTML="";majSel();majFiltres();
+  station=i;mem.set("station",i);if(i!=null)empiler("station");$("#q").value="";$("#sugg").innerHTML="";majSel();majFiltres();
   if(i!=null&&zoom&&carteOK)map.flyTo({center:[DATA.S[i][2],DATA.S[i][1]],zoom:Math.max(map.getZoom(),15.5)});
   passages();alertesHTML()}
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-']/g," ");
 const index=DATA.S.map((s,i)=>[norm(s[0]),i]);
 const boutonStation=(i,extra="")=>`<button type="button" data-s="${i}"><span class="nom">${esc(DATA.S[i][0])}</span>${minis(DATA.S[i][3].slice(0,10))}${extra}</button>`;
-$("#q").addEventListener("input",e=>{const v=norm(e.target.value.trim());
-  if(v.length<2){$("#sugg").innerHTML="";return}
-  const res=index.filter(([n])=>n.includes(v)).map(([,i])=>i);
-  res.sort((a,b)=>(index[a][0].startsWith(v)?0:1)-(index[b][0].startsWith(v)?0:1)||DATA.S[b][3].length-DATA.S[a][3].length);
-  $("#sugg").innerHTML=res.slice(0,8).map(i=>`<li>${boutonStation(i)}</li>`).join("")||'<li><p class="vide" style="padding:8px 12px">Aucun arrêt trouvé.</p></li>'});
-$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("#sugg button");if(b)choisir(+b.dataset.s,true)}});
-for(const id of["#sugg","#proches","#favoris"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)choisir(+b.dataset.s,true)});
+for(const id of["#proches","#favoris","#adresseBox"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-s]:not([data-it])");if(b)ouvrirArret(+b.dataset.s,true)});
 $("#passages").addEventListener("click",e=>{
   if(e.target.id==="oublier"){choisir(null);mem.set("station",null)}
   if(e.target.id==="etoile"){favoris=favoris.includes(station)?favoris.filter(x=>x!==station):[...favoris,station];mem.set("favoris",favoris);favorisHTML();passages()}});
 
 /* ---------- autour de moi ---------- */
-$("#moi").addEventListener("click",()=>{const msg=$("#moiMsg");msg.hidden=false;msg.textContent="Recherche de votre position…";
+$("#moi").addEventListener("click",()=>{vue("passages");feuille("mi");const msg=$("#moiMsg");msg.hidden=false;msg.textContent="Recherche de votre position…";
   if(!navigator.geolocation){msg.textContent="Ce navigateur ne donne pas accès à la position.";return}
   navigator.geolocation.getCurrentPosition(p=>{positionMoi=[p.coords.latitude,p.coords.longitude];majMoi();msg.hidden=true;
     const x=positionMoi[1]*KX,y=positionMoi[0]*KY;
     const pr=DATA.S.map((s,i)=>[Math.hypot(s[2]*KX-x,s[1]*KY-y),i]).filter(([,i])=>DATA.S[i][3].length).sort((a,b)=>a[0]-b[0]).slice(0,6);
     if(pr[0][0]>5000){msg.hidden=false;msg.textContent="Vous semblez loin du réseau nantais : aucun arrêt à moins de 5 km."}
     $("#proches").innerHTML=pr.map(([d,i])=>`<li>${boutonStation(i,`<span class="m">${d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km"}</span>`)}</li>`).join("");
-    if(carteOK)map.flyTo({center:[positionMoi[1],positionMoi[0]],zoom:15.5})},
+    if(carteOK)map.flyTo({center:[positionMoi[1],positionMoi[0]],zoom:15.5,offset:mob()?[0,-Math.round(innerHeight*0.22)]:[0,0]})},
    err=>{msg.textContent=err.code===1?"Position refusée par le navigateur. Autorisez-la dans les réglages du site, ou cherchez un arrêt.":"Position indisponible pour l'instant."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
 
 /* ---------- lignes ---------- */
@@ -582,12 +607,16 @@ function alertesHTML(){
   const pri=a=>a.lignes.some(r=>sel.has(DATA.R[r]?.[0])||st.includes(r))?0:1;
   const ordre=a=>Math.min(999,...a.lignes.map(r=>DATA.R[r]?.[4]??999));
   act.sort((a,b)=>pri(a)-pri(b)||ordre(a)-ordre(b));
-  const ouverts=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.k));
-  box.innerHTML="";
-  for(const a of act){const d=document.createElement("details");d.className="al";d.dataset.k=a.titre;if(ouverts.has(a.titre))d.open=true;
+  const ouverts=new Set([...box.querySelectorAll("details.al[open]")].map(d=>d.dataset.k)),pliOuvert=!!box.querySelector("details.plie[open]");
+  const fiche=a=>{const d=document.createElement("details");d.className="al";d.dataset.k=a.titre;if(ouverts.has(a.titre))d.open=true;
     d.innerHTML=`<summary>${minis(a.lignes.slice(0,6),true)}<span class="h">${esc(a.titre)}${EFFETS[a.effet]?`<span class="e">${esc(EFFETS[a.effet])}</span>`:""}</span></summary>`;
     const corps=document.createElement("div");corps.className="d";if(a.desc)nettoyer(a.desc,corps);else corps.textContent="Pas de détail fourni.";
-    d.appendChild(corps);box.appendChild(d)}}
+    d.appendChild(corps);return d};
+  const haut=act.filter(a=>pri(a)===0),reste=act.filter(a=>pri(a)!==0);
+  box.innerHTML="";for(const a of haut)box.appendChild(fiche(a));
+  if(reste.length){const pl=document.createElement("details"),n=reste.length,s=n>1?"s":"";pl.className="plie";pl.open=pliOuvert;
+    pl.innerHTML=`<summary>${haut.length?`${n} autre${s} perturbation${s}`:`${n} perturbation${s} en cours`}</summary>`;
+    for(const a of reste)pl.appendChild(fiche(a));box.appendChild(pl)}}
 
 /* ---------- vélos ---------- */
 async function majVelos(){try{
@@ -623,7 +652,7 @@ const lieux={dep:null,arr:null},suggL={dep:[],arr:[]},minut={};
 let trajets=[],trajetSel=-1,curseur=null;
 function vue(v){for(const b of document.querySelectorAll(".onglets button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("#vuePassages").hidden=v!=="passages";$("#vueTrajet").hidden=v!=="trajet";mem.set("vue",v)}
-document.querySelector(".onglets").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)vue(b.dataset.v)});
+document.querySelector(".onglets").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vue(b.dataset.v);if(b.dataset.v==="trajet"){empiler("trajet");feuille("haut")}else feuille("mi")});
 function rendreSugg(k){$("#s_"+k).innerHTML=suggL[k].map((s,j)=>`<li><button type="button" data-j="${j}"><span class="nom">${esc(s.nom)}</span>${s.i!=null?minis(DATA.S[s.i][3].slice(0,6)):""}<span class="ty">${esc(s.type)}</span></button></li>`).join("")}
 function proposer(k){const v=$("#"+k).value.trim(),nv=norm(v),base=[];
   if(!v||"ma position".startsWith(nv))base.push({nom:"Ma position",moi:true,type:"Position actuelle"});
@@ -637,7 +666,7 @@ function proposer(k){const v=$("#"+k).value.trim(),nv=norm(v),base=[];
 function fixer(k,l){lieux[k]=l;$("#"+k).value=l.nom;suggL[k]=[];rendreSugg(k);majFavBtn();if(lieux.dep&&lieux.arr)rechercher(false)}
 function choisirLieu(k,s){if(!s.moi){fixer(k,s);return}
   suggL[k]=[];rendreSugg(k);$("#"+k).value="Recherche de la position…";
-  const echec=()=>{$("#"+k).value="";$("#resultats").innerHTML='<p class="vide">Position refusée ou indisponible : tapez une adresse ou un arrêt.</p>'};
+  const echec=()=>{$("#"+k).value="";$("#resultats").innerHTML='<p class="vide">Position refusée ou indisponible : tapez une adresse ou un arrêt.</p>';feuille("haut")};
   if(!navigator.geolocation){echec();return}
   navigator.geolocation.getCurrentPosition(p=>fixer(k,{nom:"Ma position",lat:p.coords.latitude,lon:p.coords.longitude}),echec,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 for(const k of["dep","arr"]){const inp=$("#"+k),ul=$("#s_"+k);
@@ -652,8 +681,8 @@ const localISO=d=>{const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()
 $("#quand").addEventListener("change",e=>{const h=$("#heure");h.hidden=e.target.value==="now";if(!h.hidden&&!h.value)h.value=localISO(new Date());if(lieux.dep&&lieux.arr)rechercher(false)});
 $("#heure").addEventListener("change",()=>{if(lieux.dep&&lieux.arr)rechercher(false)});
 $("#chercher").addEventListener("click",()=>rechercher(false));
-document.addEventListener("click",e=>{const b=e.target.closest(".pop [data-it]");if(!b)return;const i=+b.dataset.s;vue("trajet");
-  fixer(b.dataset.it,{nom:DATA.S[i][0],lat:DATA.S[i][1],lon:DATA.S[i][2]});if(mob())$("#vueTrajet").scrollIntoView({behavior:"smooth"})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-it]");if(!b)return;
+  const l=b.dataset.adr&&adresse?{nom:adresse.nom,lat:adresse.lat,lon:adresse.lon}:{nom:DATA.S[+b.dataset.s][0],lat:DATA.S[+b.dataset.s][1],lon:DATA.S[+b.dataset.s][2]};versTrajet(b.dataset.it,l)});
 const arrMode=()=>$("#quand").value==="arr";
 async function rechercher(plus){const box=$("#resultats");
   if(!lieux.dep||!lieux.arr){box.innerHTML='<p class="vide">Choisissez un départ et une arrivée parmi les suggestions.</p>';return}
@@ -667,7 +696,7 @@ async function rechercher(plus){const box=$("#resultats");
     if(plus){const vus=new Set(trajets.map(cle));trajets=trajets.concat(nv.filter(it=>!vus.has(cle(it)))).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime))}
     else{trajets=nv;trajetSel=-1}
     curseur=mode==="arr"?d.previousPageCursor:d.nextPageCursor;
-    if(!plus&&trajets.length)montrer(meilleur());else rendreTrajets()}
+    if(!plus&&trajets.length){montrer(meilleur());feuille("mi")}else rendreTrajets()}
   catch(e){box.innerHTML='<p class="vide">Le calculateur d\'itinéraires ne répond pas (connexion ou service indisponible). Réessayez dans un instant.</p>'}}
 function meilleur(){let b=0;const k=it=>arrMode()?-Date.parse(it.startTime):Date.parse(it.endTime);
   trajets.forEach((it,j)=>{const a=trajets[b];if(k(it)<k(a)||(k(it)===k(a)&&((it.transfers-a.transfers)||(it.duration-a.duration))<0))b=j});return b}
@@ -714,7 +743,7 @@ function majTrajetCarte(cadrer){if(!carteOK)return;const it=trajets[trajetSel];
   const a=it.legs[0].from,z=it.legs[it.legs.length-1].to;
   map.getSource("trajetPts").setData({type:"FeatureCollection",features:[point(a.lon,a.lat,{c:"#19a463"}),point(z.lon,z.lat,{c:"#ff5a4e"})]});
   if(cadrer){const bb=new maplibregl.LngLatBounds([a.lon,a.lat],[a.lon,a.lat]);for(const f of feats)for(const c of f.geometry.coordinates)bb.extend(c);bb.extend([z.lon,z.lat]);
-    map.fitBounds(bb,{padding:mob()?40:{top:80,bottom:60,left:60,right:60},maxZoom:16,duration:800})}}
+    map.fitBounds(bb,{padding:mob()?{top:70,bottom:Math.round(innerHeight*0.5)+20,left:30,right:30}:{top:80,bottom:60,left:60,right:60},maxZoom:16,duration:800})}}
 
 /* ---------- itinéraire : options, favoris, départ ---------- */
 const estTC=l=>!["WALK","BIKE","CAR","RENTAL","FLEX","ODM","CAR_PARKING","BIKE_RENTAL"].includes(l.mode);
@@ -774,25 +803,104 @@ async function majTrafic(){try{const r=await fetch(URL_TRAFIC,{cache:"no-store"}
   catch{}if(carteOK&&traficFC)map.getSource("trafic").setData(traficFC)}
 $("#cTrafic").addEventListener("change",e=>{afficherTrafic=e.target.checked;mem.set("trafic",afficherTrafic);if(carteOK)map.setLayoutProperty("trafic","visibility",afficherTrafic?"visible":"none");if(afficherTrafic){tT=Date.now();majTrafic()}});
 
+/* ---------- panneau coulissant (téléphone) ---------- */
+let etatFeuille="bas";
+const hauteursFeuille=()=>({bas:$("#tete").offsetHeight+8,mi:Math.round(innerHeight*0.5),haut:innerHeight-56});
+function feuille(e,pousser=true){if(!mob())return;etatFeuille=e;document.documentElement.style.setProperty("--vis",hauteursFeuille()[e]+"px");
+  if(e==="bas")$("#feuille").scrollTop=0;else if(pousser)empiler("feuille")}
+{const p=$("#poignee"),f=$("#feuille");let y0=null,h0=0,bouge=false;
+  p.addEventListener("pointerdown",e=>{if(!mob())return;y0=e.clientY;h0=f.offsetHeight;bouge=false;p.setPointerCapture(e.pointerId);f.classList.add("glisse");document.body.classList.add("glisse")});
+  p.addEventListener("pointermove",e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>5)bouge=true;const H=hauteursFeuille();
+    document.documentElement.style.setProperty("--vis",Math.max(H.bas,Math.min(H.haut,h0+dy))+"px")});
+  const lacher=()=>{if(y0==null)return;y0=null;f.classList.remove("glisse");document.body.classList.remove("glisse");
+    if(!bouge){feuille(etatFeuille==="bas"?"mi":"bas");return}
+    const h=f.offsetHeight,H=hauteursFeuille();feuille(Object.keys(H).sort((a,b)=>Math.abs(H[a]-h)-Math.abs(H[b]-h))[0])};
+  p.addEventListener("pointerup",lacher);p.addEventListener("pointercancel",lacher)}
+addEventListener("resize",()=>feuille(etatFeuille,false));
+
+/* ---------- bouton retour du téléphone ---------- */
+const pile=[];
+function empiler(n){if(pile.includes(n))return;pile.push(n);try{history.pushState({b:n},"")}catch{}}
+const fermeurs={menu:()=>fermerMenu(),suivi:()=>arreterSuivi(),ligne:()=>deselLigne(),station:()=>{choisir(null);mem.set("station",null)},
+  adresse:()=>fermerAdresse(),feuille:()=>feuille("bas",false),trajet:()=>{vue("passages")}};
+const estOuvert={menu:()=>!$("#menuPanneau").hidden,suivi:()=>!!suivi,ligne:()=>!!ligneSel,station:()=>station!=null,adresse:()=>!!adresse,
+  feuille:()=>mob()&&etatFeuille!=="bas",trajet:()=>!$("#vueTrajet").hidden};
+addEventListener("popstate",()=>{popupL?.remove();while(pile.length){const n=pile.pop();if(estOuvert[n]()){fermeurs[n]();return}}history.back()});
+
+/* ---------- sélection d'une ligne ---------- */
+const ligneNom=n=>{const p=parNom[n];return p?{n,bg:p.r[1],fg:p.r[2]}:{n,bg:"555555",fg:"ffffff"}};
+function choisirLigne(n){popupL?.remove();ligneSel=n;if(station!=null){station=null;mem.set("station",null);majSel();passages()}
+  empiler("ligne");majFiltres();chipLigne();alertesHTML()}
+function deselLigne(){ligneSel=null;majFiltres();chipLigne();alertesHTML()}
+function chipLigne(){const c=$("#ligneChip");if(!ligneSel){c.hidden=true;return}c.hidden=false;
+  c.innerHTML=badge(ligneNom(ligneSel))+'<span aria-hidden="true">×</span>';c.title=`Désélectionner la ligne ${ligneSel}`;c.setAttribute("aria-label",c.title)}
+$("#ligneChip").addEventListener("click",deselLigne);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cl]");if(b)choisirLigne(b.dataset.cl)});
+function toutDeselectionner(){popupL?.remove();if(ligneSel)deselLigne();if(station!=null){choisir(null);mem.set("station",null)}if(suivi)arreterSuivi();if(adresse)fermerAdresse();feuille("bas",false)}
+
+/* ---------- arrêt, adresse, recherche unique ---------- */
+function ouvrirArret(i,zoom){choisir(i,false);if(adresse)fermerAdresse();vue("passages");
+  if(carteOK)map.easeTo({center:[DATA.S[i][2],DATA.S[i][1]],zoom:zoom?Math.max(map.getZoom(),15.5):map.getZoom(),offset:mob()?[0,-Math.round(innerHeight*0.22)]:[0,0],duration:600});
+  feuille("mi");$("#feuille").scrollTop=0}
+const distance=(la,lo,i)=>Math.hypot(DATA.S[i][2]*KX-lo*KX,DATA.S[i][1]*KY-la*KY);
+const txtDist=d=>d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km";
+function montrerAdresse(a){adresse=a;empiler("adresse");if(station!=null){choisir(null);mem.set("station",null)}
+  const pr=DATA.S.map((s,i)=>[distance(a.lat,a.lon,i),i]).filter(([,i])=>DATA.S[i][3].length).sort((x,y)=>x[0]-y[0]).slice(0,5);
+  const box=$("#adresseBox");box.hidden=false;
+  box.innerHTML=`<div class="arret"><strong>${esc(a.nom)}</strong><button class="x2" type="button" id="fermerAdr" aria-label="Fermer cette adresse" title="Fermer">×</button></div>`+
+    `<div class="rangee" style="margin-top:8px"><button class="puce" type="button" data-it="arr" data-adr="1">Y aller</button><button class="puce" type="button" data-it="dep" data-adr="1">Partir d'ici</button></div>`+
+    `<h2 style="margin-top:14px">Arrêts à proximité</h2><ul class="liste">${pr.map(([d,i])=>`<li>${boutonStation(i,`<span class="m">${txtDist(d)}</span>`)}</li>`).join("")}</ul>`;
+  majAdr();vue("passages");
+  if(carteOK)map.flyTo({center:[a.lon,a.lat],zoom:Math.max(map.getZoom(),15.5),offset:mob()?[0,-Math.round(innerHeight*0.22)]:[0,0]});
+  feuille("mi");$("#feuille").scrollTop=0}
+function fermerAdresse(){adresse=null;$("#adresseBox").hidden=true;$("#adresseBox").innerHTML="";majAdr()}
+function majAdr(){if(!carteOK)return;const src=map.getSource("adr");if(src)src.setData(adresse?{type:"FeatureCollection",features:[point(adresse.lon,adresse.lat)]}:vide)}
+$("#adresseBox").addEventListener("click",e=>{if(e.target.closest("#fermerAdr"))fermerAdresse()});
+function versTrajet(k,l){vue("trajet");empiler("trajet");fixer(k,l);const autre=k==="dep"?"arr":"dep";
+  if(!lieux[autre]){if(k==="arr")choisirLieu("dep",{moi:true});else{feuille("haut");$("#arr").focus()}}}
+const adressesGeo=d=>(d.features||[]).filter(f=>Math.abs(f.geometry.coordinates[1]-47.22)<0.5&&Math.abs(f.geometry.coordinates[0]+1.55)<0.75)
+  .map(f=>({nom:f.properties.label,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],type:f.properties.type==="municipality"?"Commune":f.properties.type==="street"?"Rue":"Adresse"}));
+let suggQ=[],minutQ=null;
+function rendreQ(){$("#sugg").innerHTML=suggQ.map((s,j)=>`<li><button type="button" data-q="${j}"><span class="nom">${esc(s.nom)}</span>${s.i!=null?minis(DATA.S[s.i][3].slice(0,8)):""}<span class="ty">${esc(s.type)}</span></button></li>`).join("")}
+$("#q").addEventListener("input",()=>{const v=$("#q").value.trim(),nv=norm(v);clearTimeout(minutQ);
+  if(nv.length<2){suggQ=[];rendreQ();return}
+  const st=index.filter(([n])=>n.includes(nv)).map(([,i])=>i).filter(i=>DATA.S[i][3].length)
+    .sort((a,b)=>(index[a][0].startsWith(nv)?0:1)-(index[b][0].startsWith(nv)?0:1)||DATA.S[b][3].length-DATA.S[a][3].length).slice(0,5)
+    .map(i=>({nom:DATA.S[i][0],i,type:"Arrêt"}));
+  suggQ=st;rendreQ();if(v.length<3)return;
+  minutQ=setTimeout(async()=>{try{const r=await fetch(`${URL_GEO}?q=${encodeURIComponent(v)}&limit=8&lat=47.218&lon=-1.553`);const d=await r.json();
+    if($("#q").value.trim()!==v)return;suggQ=st.concat(adressesGeo(d).slice(0,4));rendreQ()}catch{}},300)});
+function prendreQ(s){if(!s)return;$("#q").value="";suggQ=[];rendreQ();$("#q").blur();if(s.i!=null)ouvrirArret(s.i,true);else montrerAdresse(s)}
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();prendreQ(suggQ[0])}if(e.key==="Escape"){suggQ=[];rendreQ();$("#q").blur()}});
+$("#q").addEventListener("focus",()=>feuille("haut"));
+$("#q").addEventListener("blur",()=>setTimeout(()=>{suggQ=[];rendreQ()},150));
+$("#sugg").addEventListener("mousedown",e=>e.preventDefault());
+$("#sugg").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)prendreQ(suggQ[+b.dataset.q])});
+
 /* ---------- démarrage ---------- */
 favorisHTML();passages();alertesHTML();vue(mem.get("vue","passages"));resumeOpts();favTHTML();majFavBtn();
+feuille("bas",false);addEventListener("load",()=>feuille(etatFeuille,false));
 boucle();setInterval(boucle,2000);
 styleCarte().then(st=>{
-  map=new maplibregl.Map({container:"carte",style:st,center:station!=null?[DATA.S[station][2],DATA.S[station][1]]:[-1.5536,47.2184],zoom:station!=null?14.5:12.6,attributionControl:{compact:true,customAttribution:"Données Naolib, Zenbus · tracés OSM"}});
+  const vc=mem.get("vueCarte",null);
+  map=new maplibregl.Map({container:"carte",style:st,center:vc?vc.c:station!=null?[DATA.S[station][2],DATA.S[station][1]]:[-1.5536,47.2184],zoom:vc?vc.z:station!=null?14.5:12.6,attributionControl:{compact:true,customAttribution:"Données Naolib, Zenbus · tracés OSM"}});
+  map.on("moveend",()=>{const c=map.getCenter();mem.set("vueCarte",{c:[+c.lng.toFixed(5),+c.lat.toFixed(5)],z:+map.getZoom().toFixed(2)})});
+  map.on("load",()=>document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   map.on("style.load",()=>{carteOK=false;calques()});
   map.on("dragstart",()=>{if(suivi){suiviCam=false;if(suivi.v)carteSuivi(suivi.v)}});
-  const cliquables=["veh","velos","arrets"];
+  const cliquables=["veh","velos","arrets","lignes","navibus"];
   for(const id of cliquables){map.on("mouseenter",id,()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave",id,()=>map.getCanvas().style.cursor="")}
-  map.on("click",e=>{const b=[[e.point.x-6,e.point.y-6],[e.point.x+6,e.point.y+6]];
-    const f=map.queryRenderedFeatures(b,{layers:cliquables.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,"visibility")!=="none")});
+  map.on("click",e=>{const pad=10,bb=[[e.point.x-pad,e.point.y-pad],[e.point.x+pad,e.point.y+pad]];popupL?.remove();
+    const f=map.queryRenderedFeatures(bb,{layers:cliquables.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,"visibility")!=="none")});
     const veh=f.find(x=>x.layer.id==="veh"),vel=f.find(x=>x.layer.id==="velos"),arr=f.find(x=>x.layer.id==="arrets");
     if(veh){suivre(veh.properties.k);return}
-    if(vel){const p=vel.properties,pl=(n,s)=>n>1?s+"s":s;new maplibregl.Popup({maxWidth:"260px"}).setLngLat(vel.geometry.coordinates).setHTML(`<div class="pop"><b>${esc(p.nom)}</b><br>${p.ok?`${esc(p.v)} ${pl(p.v,"vélo")} ${pl(p.v,"disponible")} · ${esc(p.p)} ${pl(p.p,"place")} ${pl(p.p,"libre")}`:"Station fermée"}</div>`).addTo(map);return}
-    if(arr){const i=arr.properties.i;choisir(i,false);const rows=rowsStation(i,3600).slice(0,4);
-      new maplibregl.Popup({maxWidth:"300px"}).setLngLat(arr.geometry.coordinates).setHTML(`<div class="pop"><b>${esc(DATA.S[i][0])}</b><div>${minis(DATA.S[i][3].slice(0,10))}</div>`+
-        (rows.length?`<ul>${rows.map(r=>`<li>${badge(r.l)}<span>${esc(r.dest)}</span><b>${dans(r.t)}</b></li>`).join("")}</ul>`:'<div class="vide">Aucun passage dans l\'heure.</div>')+
-        (mob()?'<div class="vide">Détails sous la carte.</div>':"")+`<div class="it"><button type="button" data-it="dep" data-s="${i}">Partir d'ici</button><button type="button" data-it="arr" data-s="${i}">Y aller</button></div></div>`).addTo(map)}});
+    if(vel){const p=vel.properties,pl=(n,s)=>n>1?s+"s":s;popupL=new maplibregl.Popup({maxWidth:"260px"}).setLngLat(vel.geometry.coordinates).setHTML(`<div class="pop"><b>${esc(p.nom)}</b><br>${p.ok?`${esc(p.v)} ${pl(p.v,"vélo")} ${pl(p.v,"disponible")} · ${esc(p.p)} ${pl(p.p,"place")} ${pl(p.p,"libre")}`:"Station fermée"}</div>`).addTo(map);return}
+    if(arr){ouvrirArret(arr.properties.i,false);return}
+    const ls=[...new Set(f.filter(x=>x.layer.id==="lignes"||x.layer.id==="navibus").map(x=>x.properties.n))].sort((a,b)=>(parNom[a]?.r[4]??999)-(parNom[b]?.r[4]??999));
+    if(ls.length===1){choisirLigne(ls[0]);return}
+    if(ls.length>1){popupL=new maplibregl.Popup({maxWidth:"280px"}).setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Quelle ligne ?</b><div class="choixL">${ls.map(n=>`<button type="button" data-cl="${esc(n)}" aria-label="Ligne ${esc(n)}">${badge(ligneNom(n))}</button>`).join("")}</div></div>`).addTo(map);return}
+    toutDeselectionner()});
   mapSombre=sombre;
 }).catch(()=>{$("#carte").innerHTML='<p class="vide" style="padding:20px">Le fond de carte n\'a pas pu être chargé (connexion ?). Les passages restent disponibles.</p>'});
 }
