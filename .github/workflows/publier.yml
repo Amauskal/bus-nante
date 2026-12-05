@@ -1,0 +1,49 @@
+# Reconstruit la page chaque nuit (horaires, arrêts, derniers départs) et la publie sur GitHub Pages.
+name: Publier la page
+
+on:
+  schedule:
+    - cron: "15 2 * * *"   # chaque nuit vers 3 h 15 / 4 h 15 (heure de Paris)
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construire la page
+        run: python construire.py
+      - name: Assembler le site
+        run: |
+          mkdir site
+          cp bus-nantes.html site/index.html
+          cp manifest.webmanifest icone-192.png icone-512.png site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deployer:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

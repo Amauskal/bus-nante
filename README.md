@@ -1,0 +1,19 @@
+# Bus nantais en direct
+
+Page personnelle et non officielle : carte des trams et bus de Nantes en temps réel, prochains passages, perturbations, itinéraires, vélos et trafic routier.
+
+## Comment ça marche
+
+- `modele.html` : la page (carte MapLibre, panneau Passages / Itinéraire).
+- `construire.py` : télécharge le réseau (GTFS Naolib et Zenbus, tracés OpenStreetMap) et produit `bus-nantes.html`.
+- `.github/workflows/publier.yml` : reconstruit la page chaque nuit et la publie sur GitHub Pages.
+- `cache-osm.json` : copie des tracés OpenStreetMap, utilisée si le serveur Overpass ne répond pas.
+
+En local : `python construire.py`, puis ouvrir `bus-nantes.html` dans le navigateur.
+
+## Sources de données
+
+- Nantes Métropole / Naolib : horaires, temps réel, perturbations, vélos (Licence Ouverte 2.0, via transport.data.gouv.fr) ; trafic routier (ODbL).
+- Zenbus : positions GPS des lignes de périphérie et de nuit.
+- OpenStreetMap (ODbL) : tracés des lignes ; fond de carte OpenFreeMap / OpenMapTiles.
+- Transitous : calcul d'itinéraires. IGN Géoplateforme : recherche d'adresses.
