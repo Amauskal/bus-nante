@@ -180,6 +180,11 @@ select,input[type=datetime-local]{font:16px Inter,sans-serif;padding:8px 10px;bo
 .dernier .mini{vertical-align:middle;padding-top:0}
 .x2{background:none;border:0;color:var(--soft);font-size:22px;line-height:1;min-width:40px;min-height:40px}
 .choixL{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#legTrafic{position:absolute;left:12px;bottom:12px;z-index:2;border-radius:12px;padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:calc(100% - 90px)}
+#legTrafic[hidden]{display:none}
+#legTrafic b{font-size:13px}
+#legTrafic i{display:inline-block;width:18px;border-radius:3px;vertical-align:middle;margin-right:4px}
+#legTrafic span{white-space:nowrap}
 .choixL button{border:0;background:none;padding:2px;min-height:36px}
 details.plie>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:500;border-bottom:1px solid var(--line)}
 details.plie>summary::-webkit-details-marker{display:none}
@@ -197,6 +202,7 @@ aside.glisse{transition:none}
 body.glisse #moi{transition:none}
 .maplibregl-ctrl-top-right{display:none}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--vis,150px)}
+#legTrafic{position:fixed;bottom:calc(var(--vis,150px) + 12px);max-width:calc(100% - 84px)}
 }
 </style>
 </head>
@@ -236,6 +242,7 @@ body.glisse #moi{transition:none}
       <button id="ligneChip" class="flot" type="button" hidden></button>
     </div>
     <div id="suivi" aria-live="polite"></div>
+    <div id="legTrafic" class="flot" hidden></div>
     <button id="moi" class="flot" type="button" aria-label="Autour de moi" title="Autour de moi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="#2f7cf6" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   </div>
   <aside id="feuille">
@@ -462,7 +469,7 @@ for(const[r,polys]of Object.entries(TR)){const R=DATA.R[r];if(!R)continue;const 
 const fcArrets={type:"FeatureCollection",features:DATA.S.map((s,i)=>point(s[2],s[1],{i,nom:s[0]}))};
 let map=null,carteOK=false,positionMoi=null;
 const selection=()=>{const sel=new Set(filtre);if(ligneSel)sel.add(ligneSel);if(suivi?.l)sel.add(suivi.l.n);if(station!=null&&DATA.S[station])for(const r of DATA.S[station][3]){const n=DATA.R[r]?.[0];if(n)sel.add(n)}for(const n of trajetLignes)sel.add(n);return sel};
-const couleurL=()=>{const sel=selection(),P=pal();return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["get","c"],P.dim]:["match",["get","t"],0,["get","c"],1,["get","c"],["get",sombre?"md":"ml"]]};
+const couleurL=()=>{const sel=selection(),P=pal();if(afficherTrafic&&!sel.size)return sombre?"#3a4850":"#c4cacc";return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["get","c"],P.dim]:["match",["get","t"],0,["get","c"],1,["get","c"],["get",sombre?"md":"ml"]]};
 const triL=()=>{const sel=selection();return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["+",10,["get","s"]],["get","s"]]:["get","s"]};
 function filtreVeh(){if(!filtre.size)return null;const f=["in",["get","n"],["literal",[...filtre]]];return suivi?["any",f,["==",["get","k"],suivi.k]]:f}
 function calques(){
@@ -470,11 +477,13 @@ function calques(){
   for(const s of["lignes","arrets","velos","veh","sel","moi"])map.addSource(s,{type:"geojson",data:s==="lignes"?fcLignes:s==="arrets"?fcArrets:vide});
   const larg=a=>["interpolate",["linear"],["zoom"],11,["match",["get","t"],0,3+a,1,2.2+a,1.3+a],16,["match",["get","t"],0,8+a,1,6+a,4+a]];
   const lay={"line-join":"round","line-cap":"round","line-sort-key":["get","s"]};
-  map.addSource("trafic",{type:"geojson",data:traficFC||vide});
-  map.addLayer({id:"trafic",type:"line",source:"trafic",layout:{visibility:afficherTrafic?"visible":"none","line-cap":"round","line-join":"round"},paint:{"line-color":["match",["get","e"],1,"#3cb371",2,"#f5a623",3,"#e8452c","#8b1a1a"],"line-width":["interpolate",["linear"],["zoom"],11,["match",["get","e"],1,1.2,2.5],16,["match",["get","e"],1,3,6]],"line-opacity":["match",["get","e"],1,0.5,0.9]}},avant);
   map.addLayer({id:"lignes-cas",type:"line",source:"lignes",filter:["!=",["get","t"],4],layout:lay,paint:{"line-color":P.cas,"line-width":larg(2.5)}},avant);
   map.addLayer({id:"lignes",type:"line",source:"lignes",filter:["!=",["get","t"],4],layout:lay,paint:{"line-color":couleurL(),"line-width":larg(0)}},avant);
   map.addLayer({id:"navibus",type:"line",source:"lignes",filter:["==",["get","t"],4],paint:{"line-color":couleurL(),"line-width":3,"line-dasharray":[2,1.5]}},avant);
+  map.addSource("trafic",{type:"geojson",data:traficFC||vide});
+  const vt=afficherTrafic?"visible":"none",epT=a=>["interpolate",["linear"],["zoom"],11,["match",["get","e"],1,1.5+a,2,3+a,3,3.5+a,4+a],16,["match",["get","e"],1,3+a,2,7+a,3,8+a,9+a]];
+  map.addLayer({id:"trafic-cas",type:"line",source:"trafic",layout:{visibility:vt,"line-cap":"round","line-join":"round","line-sort-key":["get","e"]},paint:{"line-color":sombre?"#0b0f11":"#ffffff","line-width":epT(3),"line-opacity":["match",["get","e"],1,0.6,1]}},avant);
+  map.addLayer({id:"trafic",type:"line",source:"trafic",layout:{visibility:vt,"line-cap":"round","line-join":"round","line-sort-key":["get","e"]},paint:{"line-color":["match",["get","e"],1,"#2fa86a",2,"#f39c12",3,"#e8352a","#7a0f14"],"line-width":epT(0),"line-opacity":["match",["get","e"],1,0.75,1]}},avant);
   map.addLayer({id:"arrets",type:"circle",source:"arrets",minzoom:13.5,layout:{visibility:afficherArrets?"visible":"none"},paint:{"circle-radius":["interpolate",["linear"],["zoom"],13.5,2.2,17,6],"circle-color":P.arret,"circle-stroke-color":P.arretB,"circle-stroke-width":["interpolate",["linear"],["zoom"],13.5,1,17,2]}});
   map.addLayer({id:"arrets-noms",type:"symbol",source:"arrets",minzoom:15.5,layout:{visibility:afficherArrets?"visible":"none","text-field":["get","nom"],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.1],"text-anchor":"top","text-optional":true},paint:{"text-color":P.txt,"text-halo-color":P.halo,"text-halo-width":1.5}});
   map.addLayer({id:"velos",type:"circle",source:"velos",minzoom:11,layout:{visibility:afficherVelos?"visible":"none"},paint:{"circle-radius":["interpolate",["linear"],["zoom"],11,4,15,10],"circle-color":["case",["!",["get","ok"]],"#8a9499",["==",["get","v"],0],"#b9c1c5",["<",["get","v"],3],"#e9a23b","#2a9d8f"],"circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
@@ -797,11 +806,14 @@ function derniersHTML(i){const L=DATA.D?.s?.[i];if(!L||!L.length)return"";
 const URL_TRAFIC="https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/244400404_fluidite-axes-routiers-nantes-metropole/exports/geojson";
 let afficherTrafic=mem.get("trafic",false),traficFC=null;
 $("#cTrafic").checked=afficherTrafic;
-const classeTrafic=e=>/bloq/i.test(e)?4:/satur|congest/i.test(e)?3:/dense|ralenti|charg/i.test(e)?2:/fluide/i.test(e)?1:0;
+const classeTrafic=(e,c)=>({"3":1,"4":2,"5":3,"6":4})[String(c)]||(/bloq/i.test(e)?4:/satur|congest/i.test(e)?3:/dense|ralenti|charg/i.test(e)?2:/fluide/i.test(e)?1:0);
+const ETATS_T={1:"Fluide",2:"Dense",3:"Saturé",4:"Bloqué"};let majTraficH="";
 async function majTrafic(){try{const r=await fetch(URL_TRAFIC,{cache:"no-store"});const d=await r.json();
-    traficFC={type:"FeatureCollection",features:(d.features||[]).filter(f=>f.geometry).map(f=>({type:"Feature",properties:{e:classeTrafic(f.properties.etat_trafic||"")},geometry:f.geometry})).filter(f=>f.properties.e>0)}}
+    traficFC={type:"FeatureCollection",features:(d.features||[]).filter(f=>f.geometry).map(f=>({type:"Feature",properties:{e:classeTrafic(f.properties.etat_trafic||"",f.properties.couleur_tp),nom:f.properties.cha_lib||"",v:f.properties.mf1_vit??null,h:f.properties.mf1_hd||""},geometry:f.geometry})).filter(f=>f.properties.e>0)};
+    const hs=traficFC.features.map(f=>f.properties.h).filter(Boolean).sort();majTraficH=hs.length?new Date(hs[hs.length-1]).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";legendeTrafic()}
   catch{}if(carteOK&&traficFC)map.getSource("trafic").setData(traficFC)}
-$("#cTrafic").addEventListener("change",e=>{afficherTrafic=e.target.checked;mem.set("trafic",afficherTrafic);if(carteOK)map.setLayoutProperty("trafic","visibility",afficherTrafic?"visible":"none");if(afficherTrafic){tT=Date.now();majTrafic()}});
+$("#cTrafic").addEventListener("change",e=>{afficherTrafic=e.target.checked;mem.set("trafic",afficherTrafic);if(carteOK)for(const id of["trafic","trafic-cas"])map.setLayoutProperty(id,"visibility",afficherTrafic?"visible":"none");majFiltres();legendeTrafic();if(afficherTrafic){tT=Date.now();majTrafic()}});
+function legendeTrafic(){const L=$("#legTrafic");L.hidden=!afficherTrafic;if(!afficherTrafic)return;const n=k=>traficFC?traficFC.features.filter(f=>f.properties.e===k).length:0;L.innerHTML=`<b>Trafic routier</b>`+[[1,"#2fa86a","fluide",3],[2,"#f39c12","dense",6],[3,"#e8352a","saturé",7],[4,"#7a0f14","bloqué",8]].map(([k,c,t,h])=>`<span><i style="background:${c};height:${h}px"></i>${t}${traficFC&&k>1&&n(k)?` (${n(k)})`:""}</span>`).join("")+`<span style="color:var(--soft)">${traficFC?(majTraficH?"mesuré à "+majTraficH:""):"chargement…"}</span>`}
 
 /* ---------- panneau coulissant (téléphone) ---------- */
 let etatFeuille="bas";
@@ -878,7 +890,7 @@ $("#sugg").addEventListener("mousedown",e=>e.preventDefault());
 $("#sugg").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)prendreQ(suggQ[+b.dataset.q])});
 
 /* ---------- démarrage ---------- */
-favorisHTML();passages();alertesHTML();vue(mem.get("vue","passages"));resumeOpts();favTHTML();majFavBtn();
+favorisHTML();passages();alertesHTML();vue(mem.get("vue","passages"));resumeOpts();favTHTML();majFavBtn();legendeTrafic();
 feuille("bas",false);addEventListener("load",()=>feuille(etatFeuille,false));
 boucle();setInterval(boucle,2000);
 styleCarte().then(st=>{
@@ -889,7 +901,7 @@ styleCarte().then(st=>{
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   map.on("style.load",()=>{carteOK=false;calques()});
   map.on("dragstart",()=>{if(suivi){suiviCam=false;if(suivi.v)carteSuivi(suivi.v)}});
-  const cliquables=["veh","velos","arrets","lignes","navibus"];
+  const cliquables=["veh","velos","arrets","trafic","lignes","navibus"];
   for(const id of cliquables){map.on("mouseenter",id,()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave",id,()=>map.getCanvas().style.cursor="")}
   map.on("click",e=>{const pad=10,bb=[[e.point.x-pad,e.point.y-pad],[e.point.x+pad,e.point.y+pad]];popupL?.remove();
     const f=map.queryRenderedFeatures(bb,{layers:cliquables.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,"visibility")!=="none")});
@@ -897,6 +909,8 @@ styleCarte().then(st=>{
     if(veh){suivre(veh.properties.k);return}
     if(vel){const p=vel.properties,pl=(n,s)=>n>1?s+"s":s;popupL=new maplibregl.Popup({maxWidth:"260px"}).setLngLat(vel.geometry.coordinates).setHTML(`<div class="pop"><b>${esc(p.nom)}</b><br>${p.ok?`${esc(p.v)} ${pl(p.v,"vélo")} ${pl(p.v,"disponible")} · ${esc(p.p)} ${pl(p.p,"place")} ${pl(p.p,"libre")}`:"Station fermée"}</div>`).addTo(map);return}
     if(arr){ouvrirArret(arr.properties.i,false);return}
+    const tr=f.find(x=>x.layer.id==="trafic");
+    if(tr){const p=tr.properties;popupL=new maplibregl.Popup({maxWidth:"260px"}).setLngLat(e.lngLat).setHTML(`<div class="pop"><b>${esc(p.nom||"Tronçon routier")}</b><br>${esc(ETATS_T[p.e]||"")}${p.v!=null&&p.v!=="null"?` · ${esc(p.v)} km/h`:""}${p.h?`<br><span class="vide">mesuré à ${esc(new Date(p.h).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}</span>`:""}</div>`).addTo(map);return}
     const ls=[...new Set(f.filter(x=>x.layer.id==="lignes"||x.layer.id==="navibus").map(x=>x.properties.n))].sort((a,b)=>(parNom[a]?.r[4]??999)-(parNom[b]?.r[4]??999));
     if(ls.length===1){choisirLigne(ls[0]);return}
     if(ls.length>1){popupL=new maplibregl.Popup({maxWidth:"280px"}).setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Quelle ligne ?</b><div class="choixL">${ls.map(n=>`<button type="button" data-cl="${esc(n)}" aria-label="Ligne ${esc(n)}">${badge(ligneNom(n))}</button>`).join("")}</div></div>`).addTo(map);return}
