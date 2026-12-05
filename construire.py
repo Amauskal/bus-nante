@@ -170,6 +170,7 @@ def main():
 
     print("Lecture des horaires (lignes par arrêt, derniers départs)…")
     desserte = collections.defaultdict(set)
+    sens_quai = collections.defaultdict(collections.Counter)
     dern, buf, cur = {}, [], [None]
 
     def vider():
@@ -191,6 +192,7 @@ def main():
         ti = trip_info.get(st["trip_id"])
         if q and ti:
             desserte[q[0]].add(ti[0])
+            sens_quai[(court(st["stop_id"]), ti[0])][ti[1]] += 1
             if st["departure_time"] and st.get("pickup_type", "0") in ("", "0"):
                 h, mi, _ = st["departure_time"].split(":")
                 buf.append((int(st["stop_sequence"]), q[0], int(h) * 60 + int(mi)))
@@ -204,6 +206,9 @@ def main():
         if any(m >= 0 for m in jourm):
             derniers[st_i].append([r, d, jourm])
     entetes = {f"{r}|{d}": c.most_common(1)[0][0] for (r, d), c in tetes.items()}
+    qd = collections.defaultdict(dict)
+    for (qid, r), c in sens_quai.items():
+        qd[qid][r] = c.most_common(1)[0][0]
     for i, rs in desserte.items():
         stations[i][3] = sorted(rs, key=lambda r: (routes[r][4], routes[r][0]))
 
@@ -246,7 +251,7 @@ def main():
     zstops = {s["stop_id"]: s["stop_name"] for s in lire(zz, "stops.txt")}
 
     data = {"R": routes, "S": stations, "Q": quais, "T": lignes, "ZR": zroutes, "ZS": zstops,
-            "D": {"debut": jours[0].isoformat(), "s": derniers}, "H": entetes,
+            "D": {"debut": jours[0].isoformat(), "s": derniers}, "H": entetes, "QD": qd,
             "osm": sorted(source), "date": datetime.date.today().strftime("%d/%m/%Y")}
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     modele = open(os.path.join(ICI, "modele.html"), encoding="utf-8").read()

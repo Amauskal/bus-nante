@@ -186,6 +186,20 @@ select,input[type=datetime-local]{font:16px Inter,sans-serif;padding:8px 10px;bo
 .dernier .mini{vertical-align:middle;padding-top:0}
 .x2{background:none;border:0;color:var(--soft);font-size:22px;line-height:1;min-width:40px;min-height:40px}
 .choixL{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#vuePassages.sel #procheSec{order:20}
+.consigne{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:4px 10px 4px 4px;min-height:40px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--bg);font-weight:600}
+.sensBloc{display:grid;gap:8px;margin-top:10px}
+.sens{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border-radius:12px;padding:10px 12px}
+.sens .vers{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sens .vers b{font-weight:600}
+.sens .t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sens .t b{display:block;font:700 22px/1.1 "Inter Tight",Inter,sans-serif}
+.sens .t small{display:block;color:var(--soft);font-size:12px}
+details.tous{margin-top:12px}
+details.tous>summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:36px;display:flex;align-items:center}
 #legTrafic{position:absolute;left:12px;bottom:12px;z-index:2;border-radius:12px;padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:calc(100% - 90px)}
 #legTrafic[hidden]{display:none}
 #legTrafic b{font-size:13px}
@@ -289,13 +303,13 @@ body.glisse #moi{transition:none}
     </div>
     <div class="vue" id="vuePassages">
       <section id="adresseBox" hidden></section>
-      <section>
+      <section><div id="passages"></div></section>
+      <section id="vehicule" hidden></section>
+      <section id="procheSec">
         <div class="rangee" id="favoris"></div>
         <ul class="liste" id="proches"></ul>
         <p class="vide" id="moiMsg" hidden></p>
       </section>
-      <section><div id="passages"></div></section>
-      <section id="vehicule" hidden></section>
       <section>
         <h2>Lignes en circulation</h2>
         <div id="lignes"><p class="vide">Aucun véhicule pour l'instant.</p></div>
@@ -476,7 +490,7 @@ for(const[r,polys]of Object.entries(TR)){const R=DATA.R[r];if(!R)continue;const 
   for(const p of polys)fcLignes.features.push({type:"Feature",properties:{id:r,n:R[0],c:"#"+R[1],ml:mel(R[1],"f3f2ee",.7),md:mel(R[1],"11171a",.7),t,s:t===0?3:t===1?2:1},geometry:{type:"LineString",coordinates:p.map(([a,o])=>[o,a])}})}
 const fcArrets={type:"FeatureCollection",features:DATA.S.map((s,i)=>point(s[2],s[1],{i,nom:s[0]}))};
 let map=null,carteOK=false,positionMoi=null;
-const selection=()=>{const sel=new Set(filtre);if(ligneSel)sel.add(ligneSel);if(suivi?.l)sel.add(suivi.l.n);if(station!=null&&DATA.S[station])for(const r of DATA.S[station][3]){const n=DATA.R[r]?.[0];if(n)sel.add(n)}for(const n of trajetLignes)sel.add(n);return sel};
+const selection=()=>{const sel=new Set(filtre);if(ligneSel)sel.add(ligneSel);if(suivi?.l)sel.add(suivi.l.n);if(station!=null&&DATA.S[station]){const c=ligneArretChoisie();for(const r of c?[c]:DATA.S[station][3]){const n=DATA.R[r]?.[0];if(n)sel.add(n)}}for(const n of trajetLignes)sel.add(n);return sel};
 const couleurL=()=>{const sel=selection(),P=pal();if(afficherTrafic&&!sel.size)return sombre?"#3a4850":"#c4cacc";return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["get","c"],P.dim]:["match",["get","t"],0,["get","c"],1,["get","c"],["get",sombre?"md":"ml"]]};
 const triL=()=>{const sel=selection();return sel.size?["case",["in",["get","n"],["literal",[...sel]]],["+",10,["get","s"]],["get","s"]]:["get","s"]};
 function filtreVeh(){if(!filtre.size)return null;const f=["in",["get","n"],["literal",[...filtre]]];return suivi?["any",f,["==",["get","k"],suivi.k]]:f}
@@ -512,7 +526,7 @@ function calques(){
   map.addLayer({id:"adr",type:"circle",source:"adr",paint:{"circle-radius":9,"circle-color":"#ff5a4e","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
   map.addLayer({id:"moi",type:"circle",source:"moi",paint:{"circle-radius":8,"circle-color":"#2f7cf6","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
   carteOK=true;majFiltres();dessinerCarte();majVelosCarte();majSel();majMoi();majAdr();majTrajetCarte(false)}
-function majFiltres(){if(!carteOK)return;
+function majFiltres(){majOrdre();if(!carteOK)return;
   for(const id of["lignes","navibus"])map.setPaintProperty(id,"line-color",couleurL());for(const id of["lignes","lignes-cas"])map.setLayoutProperty(id,"line-sort-key",triL());
   const f=filtreVeh(),g=["==",["get","g"],1];
   map.setFilter("veh",f);map.setFilter("veh-num",f);map.setFilter("veh-halo",f?["all",g,f]:g);
@@ -553,23 +567,39 @@ function rowsStation(i,horizon){const now=maintenant(),rows=[];
   for(const t of tuN){if(t.trip.rel===3)continue;const s=t.stus;
     for(let j=0;j<s.length-1;j++){const q=quai(s[j].stop);if(!q||q[0]!==i||s[j].rel===1)continue;
       if(s[j].td<now-20||s[j].td>now+horizon)continue;
-      rows.push({l:ligneN(t.trip.route),t:s[j].td,d:s[j].delay,dest:nomStation(quai(s[s.length-1].stop)?.[0])})}}
+      rows.push({l:ligneN(t.trip.route),q:court(s[j].stop),t:s[j].td,d:s[j].delay,dest:nomStation(quai(s[s.length-1].stop)?.[0])})}}
   return rows.sort((a,b)=>a.t-b.t)}
 const alertesActives=()=>{const now=maintenant(),m=new Map(),ord=r=>DATA.R[r]?.[4]??999;
   for(const a of als){if(!a.titre||!(!a.per.length||a.per.some(([s,e])=>(!s||s<=now)&&(!e||now<=e))))continue;
     const x=m.get(a.titre);if(!x){m.set(a.titre,{...a,lignes:[...new Set(a.lignes)]});continue}
     for(const l of a.lignes)if(!x.lignes.includes(l))x.lignes.push(l);if(a.desc&&!x.desc.includes(a.desc))x.desc+=a.desc}
   const out=[...m.values()];for(const a of out)a.lignes.sort((p,q)=>ord(p)-ord(q));return out};
-function passages(){
+let ligneArret=mem.get("ligneArret",{}),tousOuvert=false;
+const quaisSt={};for(const[k,q]of Object.entries(DATA.Q))(quaisSt[q[0]]||(quaisSt[q[0]]=[])).push(k);
+function ligneArretChoisie(i=station){const L=(DATA.S[i]?.[3]||[]).filter(r=>DATA.R[r]);if(L.length===1)return L[0];const c=ligneArret[i];return L.includes(c)?c:null}
+function majOrdre(){$("#vuePassages").classList.toggle("sel",station!=null||!!ligneSel||!!suivi||!!adresse)}
+const minTxt=t=>dans(t)==="à l'approche"?"à l'approche":dans(t);
+function passages(){majOrdre();
   const box=$("#passages");
-  if(station==null||!DATA.S[station]){box.innerHTML='<p class="vide">Touchez un arrêt sur la carte, ou cherchez-le ci-dessus, pour voir ses prochains départs.</p>';return}
-  const st=DATA.S[station],rows=rowsStation(station,5400),fav=favoris.includes(station);
-  const touchees=new Set(alertesActives().flatMap(a=>a.lignes));const pert=st[3].filter(r=>touchees.has(r)).map(r=>DATA.R[r]?.[0]).filter(Boolean);
-  box.innerHTML=`<div class="arret"><strong>${esc(st[0])}</strong><button class="etoile" id="etoile" type="button" aria-pressed="${fav}" aria-label="${fav?"Retirer des favoris":"Ajouter aux favoris"}" title="${fav?"Retirer des favoris":"Ajouter aux favoris"}">${fav?"★":"☆"}</button></div>`+
-    `<div style="margin-top:6px">${minis(st[3])}</div><div class="rangee" style="margin-top:10px"><button class="puce" type="button" data-it="arr" data-s="${station}">Y aller</button><button class="puce" type="button" data-it="dep" data-s="${station}">Partir d'ici</button></div>`+(pert.length?`<p class="note">Perturbation en cours sur ${esc(pert.join(", "))} (voir Perturbations).</p>`:"")+
-    (rows.length?`<ul class="dep">${rows.slice(0,18).map(r=>`<li>${badge(r.l)}<span class="dest">${esc(r.dest)}</span><span class="quand"><b>${dans(r.t)}</b><small>${hhmm(r.t)}${r.d!=null&&Math.abs(r.d)>=60?` · <span class="${r.d>0?"retard":""}">${r.d>0?"+":"−"}${Math.round(Math.abs(r.d)/60)} min</span>`:""}</small></span></li>`).join("")}</ul>`
-    :'<p class="vide">Aucun passage connu dans l\'heure et demie à venir. Le flux ne couvre que les courses proches.</p>')+
-    derniersHTML(station)+'<button class="lien" id="oublier" type="button">Fermer cet arrêt</button>'}
+  if(station==null||!DATA.S[station]){box.innerHTML=$("#proches").children.length?"":'<p class="vide">Touchez un arrêt sur la carte, ou cherchez-le ci-dessus, pour voir ses prochains départs.</p>';return}
+  const st=DATA.S[station],rows=rowsStation(station,5400),fav=favoris.includes(station),L=st[3].filter(r=>DATA.R[r]),ch=ligneArretChoisie();
+  const touchees=new Set(alertesActives().flatMap(a=>a.lignes));const pert=L.filter(r=>touchees.has(r)).map(r=>DATA.R[r][0]);
+  const puces=L.map(r=>{const p=rows.find(x=>x.l.id===r);return`<button type="button" class="pl" data-pl="${esc(r)}" aria-pressed="${r===ch}" title="Ligne ${esc(DATA.R[r][0])}">${badge(ligneId(r))}<span>${p?minTxt(p.t):"—"}</span></button>`}).join("");
+  let sens="";
+  if(ch){const grp=new Map();
+    for(const qid of quaisSt[station]||[]){const dd=DATA.QD?.[qid]?.[ch];if(dd!=null&&!grp.has("d"+dd))grp.set("d"+dd,{lib:DATA.H[ch+"|"+dd]||"",r:[]})}
+    for(const x of rows){if(x.l.id!==ch)continue;const dd=DATA.QD?.[x.q]?.[ch],k=dd!=null?"d"+dd:"x"+x.dest;
+      if(!grp.has(k))grp.set(k,{lib:dd!=null?(DATA.H[ch+"|"+dd]||x.dest):x.dest,r:[]});grp.get(k).r.push(x)}
+    sens=[...grp.values()].map(g=>{const[a,b]=g.r,ret=a&&a.d!=null&&Math.abs(a.d)>=60?` · <span class="${a.d>0?"retard":""}">${a.d>0?"+":"−"}${Math.round(Math.abs(a.d)/60)} min</span>`:"";
+      return`<div class="sens"><div class="vers">vers <b>${esc(g.lib||"?")}</b></div><div class="t">${a?`<b>${minTxt(a.t)}</b><small>${hhmm(a.t)}${ret}${b?` · puis ${minTxt(b.t)}`:""}</small>`:'<small>aucun passage prévu</small>'}</div></div>`}).join("")||'<p class="vide">Aucun passage connu pour cette ligne.</p>'}
+  box.innerHTML=`<div class="arret"><strong>${esc(st[0])}</strong><button class="etoile" id="etoile" type="button" aria-pressed="${fav}" aria-label="${fav?"Retirer des favoris":"Ajouter aux favoris"}" title="${fav?"Retirer des favoris":"Ajouter aux favoris"}">${fav?"★":"☆"}</button><button class="x2" id="oublier" type="button" aria-label="Fermer cet arrêt" title="Fermer">×</button></div>`+
+    (L.length>1&&!ch?'<p class="consigne">Choisissez une ligne :</p>':"")+`<div class="puces">${puces}</div>`+
+    (ch?`<div class="sensBloc">${sens}</div>`:"")+
+    (pert.length?`<p class="note">Perturbation en cours sur ${esc(pert.join(", "))} (voir Perturbations).</p>`:"")+
+    `<div class="rangee" style="margin-top:10px"><button class="puce" type="button" data-it="arr" data-s="${station}">Y aller</button><button class="puce" type="button" data-it="dep" data-s="${station}">Partir d'ici</button></div>`+
+    (rows.length?`<details class="tous"${tousOuvert?" open":""}><summary>Tous les départs de l'arrêt (${rows.length})</summary><ul class="dep">${rows.slice(0,18).map(r=>`<li>${badge(r.l)}<span class="dest">${esc(r.dest)}</span><span class="quand"><b>${dans(r.t)}</b><small>${hhmm(r.t)}${r.d!=null&&Math.abs(r.d)>=60?` · <span class="${r.d>0?"retard":""}">${r.d>0?"+":"−"}${Math.round(Math.abs(r.d)/60)} min</span>`:""}</small></span></li>`).join("")}</ul></details>`
+    :'<p class="vide">Aucun passage connu dans l\'heure et demie à venir.</p>')+derniersHTML(station)}
+$("#passages").addEventListener("toggle",e=>{if(e.target.classList?.contains("tous"))tousOuvert=e.target.open},true);
 function favorisHTML(){
   $("#favoris").innerHTML=favoris.filter(i=>DATA.S[i]).map(i=>`<button class="puce" type="button" data-s="${i}">★ ${esc(DATA.S[i][0])}</button>`).join("")}
 function choisir(i,zoom){
@@ -581,7 +611,8 @@ const index=DATA.S.map((s,i)=>[norm(s[0]),i]);
 const boutonStation=(i,extra="")=>`<button type="button" data-s="${i}"><span class="nom">${esc(DATA.S[i][0])}</span>${minis(DATA.S[i][3].slice(0,10))}${extra}</button>`;
 for(const id of["#proches","#favoris","#adresseBox"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-s]:not([data-it])");if(b)ouvrirArret(+b.dataset.s,true)});
 $("#passages").addEventListener("click",e=>{
-  if(e.target.id==="oublier"){choisir(null);mem.set("station",null)}
+  const pl=e.target.closest("[data-pl]");if(pl){const r=pl.dataset.pl;if(ligneArret[station]===r&&(DATA.S[station][3].length>1))delete ligneArret[station];else ligneArret[station]=r;mem.set("ligneArret",ligneArret);passages();majFiltres();feuilleFiche();return}
+  if(e.target.closest("#oublier")){choisir(null);mem.set("station",null);feuille("bas",false)}
   if(e.target.id==="etoile"){favoris=favoris.includes(station)?favoris.filter(x=>x!==station):[...favoris,station];mem.set("favoris",favoris);favorisHTML();passages()}});
 
 /* ---------- autour de moi ---------- */
@@ -861,12 +892,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cl]");if(b
 function toutDeselectionner(){popupL?.remove();if(ligneSel)deselLigne();if(station!=null){choisir(null);mem.set("station",null)}if(suivi)arreterSuivi();if(adresse)fermerAdresse();feuille("bas",false)}
 
 /* ---------- arrêt, adresse, recherche unique ---------- */
-function ouvrirArret(i,zoom){choisir(i,false);if(adresse)fermerAdresse();vue("passages");
-  if(carteOK)map.easeTo({center:[DATA.S[i][2],DATA.S[i][1]],zoom:zoom?Math.max(map.getZoom(),15.5):map.getZoom(),offset:mob()?[0,-Math.round(innerHeight*0.22)]:[0,0],duration:600});
-  feuille("mi");$("#feuille").scrollTop=0}
+function feuilleFiche(){if(!mob())return 0;const fin=$("#passages .rangee")||$("#passages").closest("section"),H=hauteursFeuille();
+  const v=Math.max(H.mi,Math.min(H.haut,fin.offsetTop+fin.offsetHeight+14));etatFeuille=v>=H.haut?"haut":"mi";
+  document.documentElement.style.setProperty("--vis",v+"px");empiler("feuille");$("#feuille").scrollTop=0;return v}
+function ouvrirArret(i,zoom){choisir(i,false);if(adresse)fermerAdresse();vue("passages");const v=feuilleFiche();
+  if(carteOK)map.easeTo({center:[DATA.S[i][2],DATA.S[i][1]],zoom:zoom?Math.max(map.getZoom(),15.5):map.getZoom(),offset:[0,-Math.round(v/2)],duration:600})}
 const distance=(la,lo,i)=>Math.hypot(DATA.S[i][2]*KX-lo*KX,DATA.S[i][1]*KY-la*KY);
 const txtDist=d=>d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km";
-function montrerAdresse(a){adresse=a;empiler("adresse");if(station!=null){choisir(null);mem.set("station",null)}
+function montrerAdresse(a){adresse=a;majOrdre();empiler("adresse");if(station!=null){choisir(null);mem.set("station",null)}
   const pr=DATA.S.map((s,i)=>[distance(a.lat,a.lon,i),i]).filter(([,i])=>DATA.S[i][3].length).sort((x,y)=>x[0]-y[0]).slice(0,5);
   const box=$("#adresseBox");box.hidden=false;
   box.innerHTML=`<div class="arret"><strong>${esc(a.nom)}</strong><button class="x2" type="button" id="fermerAdr" aria-label="Fermer cette adresse" title="Fermer">×</button></div>`+
@@ -875,7 +908,7 @@ function montrerAdresse(a){adresse=a;empiler("adresse");if(station!=null){choisi
   majAdr();vue("passages");
   if(carteOK)map.flyTo({center:[a.lon,a.lat],zoom:Math.max(map.getZoom(),15.5),offset:mob()?[0,-Math.round(innerHeight*0.22)]:[0,0]});
   feuille("mi");$("#feuille").scrollTop=0}
-function fermerAdresse(){adresse=null;$("#adresseBox").hidden=true;$("#adresseBox").innerHTML="";majAdr()}
+function fermerAdresse(){adresse=null;majOrdre();$("#adresseBox").hidden=true;$("#adresseBox").innerHTML="";majAdr()}
 function majAdr(){if(!carteOK)return;const src=map.getSource("adr");if(src)src.setData(adresse?{type:"FeatureCollection",features:[point(adresse.lon,adresse.lat)]}:vide)}
 $("#adresseBox").addEventListener("click",e=>{if(e.target.closest("#fermerAdr"))fermerAdresse()});
 function versTrajet(k,l){vue("trajet");empiler("trajet");fixer(k,l);const autre=k==="dep"?"arr":"dep";
@@ -922,8 +955,9 @@ styleCarte().then(st=>{
   map.on("dragstart",()=>{if(suivi){suiviCam=false;if(suivi.v)carteSuivi(suivi.v)}});
   const cliquables=["veh","velos","arrets","trafic","lignes","navibus"];
   for(const id of cliquables){map.on("mouseenter",id,()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave",id,()=>map.getCanvas().style.cursor="")}
-  map.on("click",e=>{const pad=10,bb=[[e.point.x-pad,e.point.y-pad],[e.point.x+pad,e.point.y+pad]];popupL?.remove();
-    const f=map.queryRenderedFeatures(bb,{layers:cliquables.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,"visibility")!=="none")});
+  map.on("click",e=>{popupL?.remove();const vis=id=>map.getLayer(id)&&map.getLayoutProperty(id,"visibility")!=="none";
+    const touche=(pad,ids)=>{const ok=ids.filter(vis);return ok.length?map.queryRenderedFeatures([[e.point.x-pad,e.point.y-pad],[e.point.x+pad,e.point.y+pad]],{layers:ok}):[]};
+    const f=[...touche(12,["veh"]),...touche(8,["velos","arrets"]),...touche(6,["trafic","lignes","navibus"])];
     const veh=f.find(x=>x.layer.id==="veh"),vel=f.find(x=>x.layer.id==="velos"),arr=f.find(x=>x.layer.id==="arrets");
     if(veh){suivre(veh.properties.k);return}
     if(vel){const p=vel.properties,pl=(n,s)=>n>1?s+"s":s;popupL=new maplibregl.Popup({maxWidth:"260px"}).setLngLat(vel.geometry.coordinates).setHTML(`<div class="pop"><b>${esc(p.nom)}</b><br>${p.ok?`${esc(p.v)} ${pl(p.v,"vélo")} ${pl(p.v,"disponible")} · ${esc(p.p)} ${pl(p.p,"place")} ${pl(p.p,"libre")}`:"Station fermée"}</div>`).addTo(map);return}
