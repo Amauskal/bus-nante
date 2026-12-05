@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'sha256-__HASH_SCRIPT__'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file:; connect-src https://tiles.openfreemap.org https://proxy.transport.data.gouv.fr https://zenbus.net https://api.cyclocity.fr https://data.nantesmetropole.fr https://data.geopf.fr https://api.transitous.org; worker-src blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'sha256-__HASH_SCRIPT__'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file:; connect-src https://tiles.openfreemap.org https://proxy.transport.data.gouv.fr https://zenbus.net https://api.cyclocity.fr https://data.nantesmetropole.fr https://data.geopf.fr https://api.transitous.org; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
@@ -49,7 +49,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .seg button{flex:1;background:none;border:0;padding:7px 8px;min-height:36px;font-size:14px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#maj{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:40px;text-align:left}
+#maj,#installer{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:40px;text-align:left}
+#installer{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#installer[hidden]{display:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
 #carteBox{position:relative;min-height:0}
 #carte{position:absolute;inset:0;background:var(--panel)}
@@ -226,6 +228,7 @@ body.glisse #moi{transition:none}
             <label><input type="checkbox" id="cVelos"> Vélos en libre-service</label>
             <label><input type="checkbox" id="cTrafic"> Trafic routier</label>
           </div>
+          <button id="installer" type="button" hidden>Installer l'appli sur cet appareil</button>
           <button id="maj" type="button">Actualiser maintenant</button>
           <div class="mt" id="majInfo"></div>
           <details class="mdet"><summary>Légende</summary>
@@ -791,7 +794,9 @@ async function prevenir(){const it=trajets[trajetSel];if(!it)return;const t=Date
   try{if("Notification" in window)ok=Notification.permission==="granted"||(await Notification.requestPermission())==="granted"}catch{}
   clearTimeout(rappel?.h);
   rappel={it,t,h:setTimeout(()=>{const msg=`Départ à ${hm(it.startTime)}, arrivée ${hm(it.endTime)}`;
-    if(ok)try{new Notification("Partez maintenant",{body:msg})}catch{}
+    if(ok){const opt={body:msg,icon:"icone-192.png",badge:"icone-192.png",tag:"depart",vibrate:[300,100,300]};
+      const direct=()=>{try{new Notification("Partez maintenant",opt)}catch{}};
+      if(navigator.serviceWorker?.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification("Partez maintenant",opt):direct()).catch(direct);else direct()}
     document.title="Partez maintenant !";try{navigator.vibrate?.(400)}catch{}majCompte()},Math.max(0,(t-maintenant())*1000))};
   majCompte()}
 
@@ -897,6 +902,15 @@ $("#sugg").addEventListener("click",e=>{const b=e.target.closest("button[data-q]
 /* ---------- démarrage ---------- */
 favorisHTML();passages();alertesHTML();vue(mem.get("vue","passages"));resumeOpts();favTHTML();majFavBtn();legendeTrafic();
 feuille("bas",false);addEventListener("load",()=>feuille(etatFeuille,false));
+
+/* ---------- application installable (PWA) ---------- */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+let invite=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e;$("#installer").hidden=false});
+addEventListener("appinstalled",()=>{invite=null;$("#installer").hidden=true});
+$("#installer").addEventListener("click",async()=>{if(!invite)return;fermerMenu();invite.prompt();try{await invite.userChoice}catch{}invite=null;$("#installer").hidden=true});
+{const u=new URLSearchParams(location.search);if(u.get("vue")==="trajet"){vue("trajet");feuille("haut",false)}if(u.has("moi"))setTimeout(()=>$("#moi").click(),600);
+  if([...u].length)try{history.replaceState(null,"",location.pathname)}catch{}}
 boucle();setInterval(boucle,2000);
 styleCarte().then(st=>{
   const vc=mem.get("vueCarte",null);

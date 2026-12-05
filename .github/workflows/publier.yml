@@ -36,7 +36,8 @@ jobs:
           mkdir site
           cp bus-nantes.html site/index.html
           cp manifest.webmanifest icone-192.png icone-512.png site/
-          cp -r vendor polices site/
+          cp -r vendor polices sw.js site/
+          sed -i "s/__VERSION__/${GITHUB_SHA::7}-$(date +%Y%m%d)/" site/sw.js
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: site

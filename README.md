@@ -11,6 +11,10 @@ Page personnelle et non officielle : carte des trams et bus de Nantes en temps r
 
 En local : `python construire.py`, puis ouvrir `bus-nantes.html` dans le navigateur.
 
+## Application
+
+La page est une web app installable (PWA) : `manifest.webmanifest` et `sw.js` (service worker qui garde les fichiers de la page pour une ouverture rapide et hors connexion ; les données temps réel passent toujours par le réseau). Sur Android : ouvrir la page dans Chrome, menu ⋮ → « Installer l'application », ou bouton « Installer l'appli » dans le menu ⋯ de la page.
+
 ## Composants inclus
 
 - `vendor/` : MapLibre GL JS 4.7.1 (licence BSD-3-Clause), copié depuis le registre npm après vérification de son empreinte.
