@@ -11,6 +11,13 @@ Page personnelle et non officielle : carte des trams et bus de Nantes en temps r
 
 En local : `python construire.py`, puis ouvrir `bus-nantes.html` dans le navigateur.
 
+## Composants inclus
+
+- `vendor/` : MapLibre GL JS 4.7.1 (licence BSD-3-Clause), copié depuis le registre npm après vérification de son empreinte.
+- `polices/` : Inter et Inter Tight (licence SIL Open Font License 1.1), via Fontsource.
+
+La page n'appelle aucun CDN ni Google Fonts ; une politique de sécurité (CSP) limite ce qu'elle peut charger et contacter.
+
 ## Sources de données
 
 - Nantes Métropole / Naolib : horaires, temps réel, perturbations, vélos (Licence Ouverte 2.0, via transport.data.gouv.fr) ; trafic routier (ODbL).

@@ -8,10 +8,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'sha256-__HASH_SCRIPT__'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file:; connect-src https://tiles.openfreemap.org https://proxy.transport.data.gouv.fr https://zenbus.net https://api.cyclocity.fr https://data.nantesmetropole.fr https://data.geopf.fr https://api.transitous.org; worker-src blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
+@font-face{font-family:"Inter";src:url(polices/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";src:url(polices/inter-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter Tight";src:url(polices/inter-tight-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter Tight";src:url(polices/inter-tight-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* VOICE everyday tool, calm and exact
    IDEA a transit map come alive: coloured line routes on a quiet city plan, vehicles riding them
    PICTURE the vector plan of Nantes, Loire tinted, every route drawn in its line colour
@@ -301,7 +305,7 @@ body.glisse #moi{transition:none}
     </div>
   </aside>
 </main>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
 <script>
 {
 const DATA=/*DATA*/null;
@@ -357,11 +361,12 @@ function feed(buf){
 const parNom={};for(const[k,r]of Object.entries(DATA.R))parNom[r[0]]={id:k,r};
 function ligneN(routeId){const id=court(routeId),r=DATA.R[id];return r?{id,n:r[0],bg:r[1],fg:r[2],o:r[4]}:{id,n:id,bg:"555555",fg:"ffffff",o:999}}
 function ligneZ(routeId){const z=DATA.ZR[routeId];const n=z?z[0]:"?";const p=parNom[n];
-  return p?{id:p.id,n,bg:p.r[1],fg:p.r[2],o:p.r[4]}:{id:n,n,bg:z?.[1]||"1d6fb8",fg:z?.[2]||"ffffff",o:999}}
+  return p?{id:p.id,n,bg:p.r[1],fg:p.r[2],o:p.r[4]}:{id:n,n,bg:coul(z?.[1],"1d6fb8"),fg:coul(z?.[2],"ffffff"),o:999}}
 const ligneId=id=>{const r=DATA.R[id];return r?{id,n:r[0],bg:r[1],fg:r[2],o:r[4]}:null};
 const lignesZen=new Set(Object.values(DATA.ZR).map(z=>z[0]));
 let perturbees=new Map();
-const badge=(l,sans)=>{const p=!sans&&perturbees.get(l.n);return`<span class="badge${p?" pert":""}" style="background:#${esc(l.bg)};color:#${esc(l.fg)}"${p?` title="Perturbation : ${esc(p.join(" · "))}"`:""}>${esc(l.n)}</span>`};
+const coul=(c,def="555555")=>/^[0-9a-fA-F]{6}$/.test(String(c))?String(c):def;
+const badge=(l,sans)=>{const p=!sans&&perturbees.get(l.n);return`<span class="badge${p?" pert":""}" style="background:#${coul(l.bg)};color:#${coul(l.fg,"ffffff")}"${p?` title="Perturbation : ${esc(p.join(" · "))}"`:""}>${esc(l.n)}</span>`};
 const minis=(ids,sans)=>`<span class="mini">${ids.map(ligneId).filter(Boolean).map(l=>badge(l,sans)).join("")}</span>`;
 const quai=id=>DATA.Q[court(id)];
 const nomStation=i=>DATA.S[i]?.[0]||"";
@@ -535,7 +540,7 @@ function carteSuivi(v){
     `<div class="l3">${v.gps?`Position GPS il y a ${v.age} s${OCC[v.occ]?" · Affluence : "+OCC[v.occ]:""}`:"Position estimée d'après les horaires en temps réel"}</div>`+
     `<div class="act">${suiviCam?"":'<button class="lien" data-a="centre" type="button">Recentrer</button>'}<button class="lien" data-a="stop" type="button">Ne plus suivre</button></div>`;
   const box=$("#vehicule");box.hidden=false;
-  box.innerHTML=`<h2>${badge(v.l)} vers ${esc(v.dest||"?")}</h2>`+(v.arrets.length?`<ul class="arrets" style="--c:#${esc(v.l.bg)}">${v.arrets.slice(0,30).map(([n,t])=>`<li><span>${esc(n)}</span><span>${hhmm(t)}</span></li>`).join("")}</ul>`:'<p class="vide">Pas d\'horaires pour la suite du trajet.</p>')}
+  box.innerHTML=`<h2>${badge(v.l)} vers ${esc(v.dest||"?")}</h2>`+(v.arrets.length?`<ul class="arrets" style="--c:#${coul(v.l.bg)}">${v.arrets.slice(0,30).map(([n,t])=>`<li><span>${esc(n)}</span><span>${hhmm(t)}</span></li>`).join("")}</ul>`:'<p class="vide">Pas d\'horaires pour la suite du trajet.</p>')}
 function suivre(k){const v=dernVeh.find(x=>x.k===k);if(!v)return;suivi={k,l:v.l};suiviCam=true;empiler("suivi");feuille("bas",false);$("#suivi").classList.add("on");majFiltres();dessinerCarte();alertesHTML()}
 function arreterSuivi(){suivi=null;$("#suivi").classList.remove("on");$("#vehicule").hidden=true;majFiltres()}
 $("#suivi").addEventListener("click",e=>{const a=e.target.dataset.a;if(a==="stop")arreterSuivi();if(a==="centre"){suiviCam=true;dessinerCarte()}});
@@ -711,7 +716,7 @@ function meilleur(){let b=0;const k=it=>arrMode()?-Date.parse(it.startTime):Date
   trajets.forEach((it,j)=>{const a=trajets[b];if(k(it)<k(a)||(k(it)===k(a)&&((it.transfers-a.transfers)||(it.duration-a.duration))<0))b=j});return b}
 const hm=s=>new Date(s).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 const mn=s=>Math.max(1,Math.round(s/60));
-const ligneLeg=l=>{const p=parNom[l.routeShortName];return p?{n:l.routeShortName,bg:p.r[1],fg:p.r[2]}:{n:l.routeShortName||l.mode,bg:String(l.routeColor||"5b6b73").replace("#",""),fg:String(l.routeTextColor||"ffffff").replace("#","")}};
+const ligneLeg=l=>{const p=parNom[l.routeShortName];return p?{n:l.routeShortName,bg:p.r[1],fg:p.r[2]}:{n:l.routeShortName||l.mode,bg:coul(String(l.routeColor||"").replace("#",""),"5b6b73"),fg:coul(String(l.routeTextColor||"").replace("#",""),"ffffff")}};
 const retardLeg=l=>{if(!l.realTime)return"";const d=(Date.parse(l.startTime)-Date.parse(l.scheduledStartTime))/60000;
   return Math.abs(d)>=1?` · <span class="${d>0?"retard":""}">${d>0?"retard":"avance"} ${Math.round(Math.abs(d))} min</span>`:" · à l'heure (temps réel)"};
 function detailTrajet(it){const tc=it.legs.find(estTC);let live="";
@@ -725,7 +730,7 @@ function detailTrajet(it){const tc=it.legs.find(estTC);let live="";
 function etapesTrajet(it){return`<ol class="etapes">${it.legs.map(l=>{
   if(!estTC(l))return`<li class="marche"><span class="h">${hm(l.startTime)}</span>${l.mode==="BIKE"?"Vélo":"Marche"} ${mn(l.duration)} min${l.distance?` (${Math.round(l.distance/10)*10} m)`:""} jusqu'à ${esc(l.to.name==="END"?"l'arrivée":l.to.name)}</li>`;
   const L=ligneLeg(l),n=(l.intermediateStops||[]).length;
-  return`<li style="--c:#${esc(L.bg)}"><span class="h">${hm(l.startTime)}</span>${badge(L)} direction ${esc(l.headsign||l.tripTo?.name||"")}${retardLeg(l)}<small>Monter à ${esc(l.from.name)}, descendre à ${esc(l.to.name)} à ${hm(l.endTime)} (${n+1} arrêt${n?"s":""})</small>`+
+  return`<li style="--c:#${coul(L.bg)}"><span class="h">${hm(l.startTime)}</span>${badge(L)} direction ${esc(l.headsign||l.tripTo?.name||"")}${retardLeg(l)}<small>Monter à ${esc(l.from.name)}, descendre à ${esc(l.to.name)} à ${hm(l.endTime)} (${n+1} arrêt${n?"s":""})</small>`+
     (n?`<details><summary>Voir les ${n} arrêts intermédiaires</summary>${l.intermediateStops.map(s=>esc(s.name)).join(" · ")}</details>`:"")+`</li>`}).join("")}<li><span class="h">${hm(it.endTime)}</span>Arrivée${lieux.arr?" : "+esc(lieux.arr.nom):""}</li></ol>`}
 function rendreTrajets(){const box=$("#resultats");
   if(!trajets.length){box.innerHTML='<p class="vide">Aucun itinéraire trouvé à cette heure. Essayez un autre horaire ou des points plus proches d\'un arrêt.</p>';return}

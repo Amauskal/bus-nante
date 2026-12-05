@@ -6,7 +6,7 @@ Télécharge :
   - les tracés réels des lignes depuis OpenStreetMap (API Overpass).
 Usage : python construire.py   (à relancer quand le réseau change)
 """
-import csv, io, json, math, os, sys, urllib.parse, urllib.request, zipfile, datetime, collections
+import base64, csv, hashlib, io, json, math, os, sys, urllib.parse, urllib.request, zipfile, datetime, collections
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 NAOLIB = "https://www.data.gouv.fr/api/1/datasets/r/65bdd7e4-a8e7-4a54-893a-808e71c34d68"
@@ -251,7 +251,12 @@ def main():
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     modele = open(os.path.join(ICI, "modele.html"), encoding="utf-8").read()
     sortie = os.path.join(ICI, "bus-nantes.html")
-    open(sortie, "w", encoding="utf-8").write(modele.replace("/*DATA*/null", js))
+    page = modele.replace("/*DATA*/null", js)
+    # empreinte du script intégré pour la politique de sécurité (CSP) : seul ce script peut s'exécuter
+    debut = page.index("<script>") + len("<script>"); fin = page.index("</script>", debut)
+    empreinte = base64.b64encode(hashlib.sha256(page[debut:fin].encode("utf-8")).digest()).decode()
+    page = page.replace("__HASH_SCRIPT__", empreinte)
+    open(sortie, "w", encoding="utf-8", newline="\n").write(page)
     print(f"OK : {len(routes)} lignes ({osm_n} avec tracé OpenStreetMap), {len(stations)} arrêts, "
           f"{len(quais)} quais -> {sortie} ({os.path.getsize(sortie)//1024} Ko)")
 
