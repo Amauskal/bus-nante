@@ -15,6 +15,10 @@ En local : `python construire.py`, puis ouvrir `bus-nantes.html` dans le navigat
 
 La page est une web app installable (PWA) : `manifest.webmanifest` et `sw.js` (service worker qui garde les fichiers de la page pour une ouverture rapide et hors connexion ; les données temps réel passent toujours par le réseau). Sur Android : ouvrir la page dans Chrome, menu ⋮ → « Installer l'application », ou bouton « Installer l'appli » dans le menu ⋯ de la page.
 
+## Jeu « Rebondor »
+
+Dossier `jeu/`, publié à l'adresse `…/jeu/` : petit jeu idle où des pièces rebondissent dans une arène ; chaque rebond sur un tremplin rapporte. On ajoute des pièces, on fusionne deux pièces identiques en une plus précieuse et on renforce les tremplins pour passer aux arènes suivantes (six formes, six palettes). Installable sur Android comme la page des bus (Chrome, menu ⋮ → « Installer l'application »), et jouable hors connexion. La partie est sauvegardée dans le navigateur. Police Lilita One (licence SIL Open Font License 1.1).
+
 ## Composants inclus
 
 - `vendor/` : MapLibre GL JS 4.7.1 (licence BSD-3-Clause), copié depuis le registre npm après vérification de son empreinte.
