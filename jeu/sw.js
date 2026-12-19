@@ -1,6 +1,6 @@
 /* Service worker de Rebondor : le jeu fonctionne entièrement hors connexion. */
 const VERSION = "__VERSION__", CACHE = "rebondor-" + VERSION;
-const FICHIERS = ["./", "jeu.js", "manifest.webmanifest", "icone-192.png", "icone-512.png", "lilita-one.woff2"];
+const FICHIERS = ["./", "jeu.js", "manifest.webmanifest", "icone-192.png", "icone-512.png", "russo-one.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

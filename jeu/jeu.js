@@ -7,13 +7,13 @@ const G = 700, KICK = 560, E_MUR = 0.8, E_PIECE = 0.9, VMAX = 900;
 const MAX_PIECES = 36, CLE = "rebondor-v1";
 
 /* ---------- Données ---------- */
-const THEMES = [
-  { bg: "#0f3d3a", fond: "#165a52", mur: "#f2c14e", mur2: "#a8741f", acc: "#ff6b6b", panneau: "#0a2b29" },
-  { bg: "#4a1426", fond: "#6b1f36", mur: "#ffe3b3", mur2: "#c28a52", acc: "#ffd166", panneau: "#2f0c18" },
-  { bg: "#0b2d4f", fond: "#12406d", mur: "#ff9f6b", mur2: "#b85a2e", acc: "#7ee8fa", panneau: "#071d33" },
-  { bg: "#2e1747", fond: "#43246a", mur: "#8ef0c4", mur2: "#3c9c78", acc: "#ffd166", panneau: "#1d0d30" },
-  { bg: "#5b3417", fond: "#7a4a24", mur: "#bfe8ff", mur2: "#5c93b5", acc: "#ff6b6b", panneau: "#3a200c" },
-  { bg: "#1d2f12", fond: "#2c4a1c", mur: "#ffb3c7", mur2: "#c06283", acc: "#ffe066", panneau: "#121e0a" },
+const THEMES = [ // finitions de métal : fond, sol, métal, ombre du métal, peinture, panneau
+  { nom: "Acier", bg: "#1b2229", fond: "#2c353e", mur: "#9aa6b2", mur2: "#3f4852", acc: "#f2b705", panneau: "#0d1216" },
+  { nom: "Cuivre", bg: "#21160f", fond: "#3a2a1e", mur: "#c27a42", mur2: "#5a3218", acc: "#3fd0c9", panneau: "#120b06" },
+  { nom: "Acier bleui", bg: "#111b29", fond: "#1d2b3e", mur: "#7d9cc2", mur2: "#2a3f5c", acc: "#ff7a1a", panneau: "#080e17" },
+  { nom: "Laiton", bg: "#1e1b11", fond: "#332e1e", mur: "#cfa846", mur2: "#5e4a16", acc: "#e0413a", panneau: "#100e07" },
+  { nom: "Kaki", bg: "#161c11", fond: "#27301d", mur: "#8f9c6a", mur2: "#3c4528", acc: "#f2b705", panneau: "#0b0f07" },
+  { nom: "Graphite", bg: "#191522", fond: "#2a2338", mur: "#988db5", mur2: "#3e3555", acc: "#3fe0a0", panneau: "#0d0a13" },
 ];
 // Chaque plan commence par l'arête de la barrière (horizontale, y = HAUT)
 const PLANS = [
@@ -31,7 +31,7 @@ const RANGS = [ // pièces : bord, face, texte
   ["#5d2a9e", "#c79bff", "#2f1061"], ["#9aa0a8", "#ffffff", "#4a4f57"], ["#1b1b1f", "#5b5b66", "#e8e8ee"],
   ["#b3261e", "#ffcf3f", "#5a1300"],
 ];
-const COUL_TREMPLIN = ["#7ee8fa", "#5ee6b8", "#ffd166", "#ff9f6b", "#ff6b9a", "#c79bff", "#ffffff"];
+const COUL_TREMPLIN = ["#f2b705", "#5cff7a", "#3fd0ff", "#ff7a1a", "#ff4d6d", "#c79bff", "#ffffff"];
 const SUFFIXES = ["", "k", "M", "Md", "T", "Qa", "Qi", "Sx", "Sp", "Oc"];
 
 const valeurPiece = t => 3 ** t;
@@ -137,7 +137,7 @@ function nouvellePiece(rang, x, y, vx, vy) {
   return { rang, r: rayon(rang), x, y, vx, vy, calme: 0, dernier: -1, tDernier: 0, trace: [], fusion: null, pop: 0.25 };
 }
 function lancer(rang) {
-  pieces.push(nouvellePiece(rang, A.entree + (Math.random() - 0.5) * 30, 18, (Math.random() - 0.5) * 80, 260));
+  pieces.push(nouvellePiece(rang, A.entree + (Math.random() - 0.5) * 12, 44, (Math.random() - 0.5) * 80, 260));
 }
 const nbTotal = () => pieces.length + S.file.length;
 
@@ -294,14 +294,14 @@ function areneSuivante() {
   sauver();
   S.niveau++; S.progres = 0; S.jalons = [false, false, false];
   const niveaux = S.tremplins.filter(n => n > 0).sort((a, b) => b - a);
-  A = construireArene(S.niveau);
+  A = construireArene(S.niveau); decorSale = true;
   S.tremplins = A.emplacements.map((e, i) => niveaux[i] || 0);
   // les tremplins en trop (arène plus petite) renforcent les premiers
   for (let i = A.emplacements.length; i < niveaux.length; i++) S.tremplins[i % A.emplacements.length] += 1;
   S.file = pieces.map(p => p.rang).concat(S.file);
   pieces = []; textes = []; etincelles = []; ondes = [];
   appliquerTheme();
-  toast(`Arène ${S.niveau} : ${A.plan.nom}`);
+  toast(`Arène ${S.niveau} : ${A.plan.nom} · ${A.theme.nom}`);
   sauver(); maj();
 }
 
@@ -374,126 +374,152 @@ function reveillerSon() {
 
 /* ---------- Dessin ---------- */
 const toile = document.getElementById("toile"), ctx = toile.getContext("2d");
-let ech = 1, ox = 0, oy = 0, dpr = 1;
+const decor = document.createElement("canvas"), dctx = decor.getContext("2d");
+const POLICE = "'Russo One', sans-serif";
+let ech = 1, ox = 0, oy = 0, dpr = 1, decorSale = true;
 function redimensionner() {
   const r = toile.getBoundingClientRect();
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  toile.width = Math.round(r.width * dpr); toile.height = Math.round(r.height * dpr);
+  toile.width = decor.width = Math.round(r.width * dpr); toile.height = decor.height = Math.round(r.height * dpr);
   ech = Math.min(r.width / W, r.height / H);
   ox = (r.width - W * ech) / 2; oy = (r.height - H * ech) / 2;
+  decorSale = true;
 }
 const ro = new ResizeObserver(redimensionner);
 ro.observe(toile);
+document.fonts?.ready.then(() => { decorSale = true; });
 
-function cheminPoly(pts) {
-  ctx.beginPath();
-  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.closePath();
+function cheminPoly(c, pts) {
+  c.beginPath();
+  pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+  c.closePath();
 }
+function rivet(c, x, y, r = 2.4) {
+  c.fillStyle = "rgba(0,0,0,0.55)"; c.beginPath(); c.arc(x + 0.6, y + 0.8, r, 0, 7); c.fill();
+  const g = c.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+  g.addColorStop(0, "#f4f7f9"); g.addColorStop(0.5, "#9aa4ae"); g.addColorStop(1, "#3b434b");
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+}
+// partie fixe de l'arène (sol, poutres, rivets), dessinée une fois par arène ou par taille d'écran
+function dessinerDecor() {
+  const c = dctx, T = A.theme, n = A.pts.length;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, decor.width, decor.height);
+  c.setTransform(dpr * ech, 0, 0, dpr * ech, dpr * ox, dpr * oy);
+
+  // ombre portée de l'arène puis tôle de sol
+  c.save(); c.shadowColor = "rgba(0,0,0,0.7)"; c.shadowBlur = 30; c.shadowOffsetY = 10;
+  cheminPoly(c, A.pts); c.fillStyle = T.fond; c.fill(); c.restore();
+  cheminPoly(c, A.pts);
+  const g = c.createLinearGradient(0, HAUT, 0, 500);
+  g.addColorStop(0, mix(T.fond, "#ffffff", 0.1)); g.addColorStop(1, mix(T.fond, "#000000", 0.35));
+  c.fillStyle = g; c.fill();
+  c.save(); c.clip();
+  // tôle larmée : petits reliefs en chevrons
+  for (let y = HAUT, l = 0; y < 520; y += 16, l++) for (let x = (l % 2) * 8; x < 400; x += 16) {
+    const a = ((x / 8 + l) % 2) ? 0.7 : -0.7;
+    c.save(); c.translate(x, y); c.rotate(a);
+    c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(-4.5, -0.6, 9, 2.6);
+    c.fillStyle = "rgba(255,255,255,0.09)"; c.fillRect(-4.5, -1.4, 9, 1.6);
+    c.restore();
+  }
+  // halo d'éclairage
+  const h = c.createRadialGradient(200, 220, 10, 200, 260, 300);
+  h.addColorStop(0, "rgba(255,255,255,0.10)"); h.addColorStop(1, "rgba(0,0,0,0.25)");
+  c.fillStyle = h; c.fillRect(0, 0, 400, 520);
+  c.restore();
+
+  // poutres d'acier biseautées
+  for (let i = 1; i < n; i++) {
+    const s = A.segs[i], ep = 17, ins = 2;
+    const p = [[s.ax + s.nx * ins, s.ay + s.ny * ins], [s.bx + s.nx * ins, s.by + s.ny * ins],
+      [s.bx - s.nx * ep, s.by - s.ny * ep], [s.ax - s.nx * ep, s.ay - s.ny * ep]];
+    const mx = (s.ax + s.bx) / 2, my = (s.ay + s.by) / 2;
+    const gr = c.createLinearGradient(mx + s.nx * ins, my + s.ny * ins, mx - s.nx * ep, my - s.ny * ep);
+    gr.addColorStop(0, mix(T.mur, "#ffffff", 0.55)); gr.addColorStop(0.18, T.mur);
+    gr.addColorStop(0.55, mix(T.mur, "#000000", 0.15)); gr.addColorStop(0.62, mix(T.mur, "#ffffff", 0.25));
+    gr.addColorStop(1, T.mur2);
+    cheminPoly(c, p); c.fillStyle = gr; c.fill();
+    c.strokeStyle = "rgba(0,0,0,0.6)"; c.lineWidth = 1; c.stroke();
+    // filet de peinture
+    c.strokeStyle = T.acc; c.lineWidth = 2.2; c.globalAlpha = 0.9;
+    c.beginPath(); c.moveTo(s.ax - s.nx * 4, s.ay - s.ny * 4); c.lineTo(s.bx - s.nx * 4, s.by - s.ny * 4); c.stroke();
+    c.globalAlpha = 1;
+    const nb = Math.floor(s.len / 26);
+    for (let k = 1; k < nb; k++) { const d = s.len * k / nb; rivet(c, s.ax + s.tx * d - s.nx * 11, s.ay + s.ty * d - s.ny * 11, 1.8); }
+  }
+  // goussets boulonnés aux angles
+  for (let i = 0; i < n; i++) {
+    const [x, y] = A.pts[i];
+    const gg = c.createLinearGradient(x - 11, y - 11, x + 11, y + 11);
+    gg.addColorStop(0, mix(T.mur, "#ffffff", 0.4)); gg.addColorStop(1, T.mur2);
+    c.fillStyle = "rgba(0,0,0,0.5)"; c.beginPath(); c.arc(x + 1, y + 2, 11, 0, 7); c.fill();
+    c.fillStyle = gg; c.beginPath(); c.arc(x, y, 10.5, 0, 7); c.fill();
+    c.strokeStyle = "rgba(0,0,0,0.6)"; c.lineWidth = 1; c.stroke();
+    rivet(c, x, y, 3.4);
+  }
+  // émetteurs de la barrière
+  for (const [x, y] of [A.pts[0], A.pts[1]]) {
+    c.fillStyle = "#15191d"; c.fillRect(x - 7, y - 7, 14, 14);
+    c.fillStyle = "#7fe6ff"; c.fillRect(x - 3, y - 3, 6, 6);
+  }
+  decorSale = false;
+}
+
 function dessiner() {
   const T = A.theme;
+  if (decorSale) dessinerDecor();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, toile.width, toile.height);
+  ctx.drawImage(decor, 0, 0);
   ctx.setTransform(dpr * ech, 0, 0, dpr * ech, dpr * ox, dpr * oy);
 
-  // sol de l'arène
-  cheminPoly(A.pts);
-  const grad = ctx.createRadialGradient(200, 300, 20, 200, 300, 300);
-  grad.addColorStop(0, T.fond); grad.addColorStop(1, T.panneau);
-  ctx.fillStyle = grad; ctx.fill();
-  // motif discret : petits losanges
-  ctx.save(); ctx.clip();
-  ctx.fillStyle = "rgba(255,255,255,0.04)";
-  for (let y = 70; y < 520; y += 34) for (let x = (y / 34 % 2) * 17; x < 400; x += 34) {
-    ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 4, y); ctx.fill();
-  }
-  ctx.restore();
-
-  // murs (tout sauf la barrière)
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
-  ctx.beginPath();
-  for (let i = 1; i <= A.pts.length; i++) { const [x, y] = A.pts[i % A.pts.length]; i === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-  ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 20; ctx.stroke();
-  ctx.strokeStyle = T.mur2; ctx.lineWidth = 15; ctx.stroke();
-  ctx.strokeStyle = T.mur; ctx.lineWidth = 9; ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2; ctx.stroke();
-  for (let i = 1; i <= A.pts.length; i++) {
-    const [x, y] = A.pts[i % A.pts.length];
-    ctx.fillStyle = T.mur2; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.beginPath(); ctx.arc(x - 1, y - 1, 1.6, 0, 7); ctx.fill();
-  }
-
-  // barrière d'entrée
+  // barrière d'entrée : faisceau d'énergie
   const [bx0, by0] = A.pts[0], [bx1] = A.pts[1];
   ctx.save();
-  ctx.strokeStyle = T.acc; ctx.lineWidth = 3; ctx.globalAlpha = 0.55 + 0.25 * Math.sin(horloge * 5);
-  ctx.setLineDash([7, 6]); ctx.lineDashOffset = -horloge * 30;
-  ctx.beginPath(); ctx.moveTo(bx0 + 6, by0); ctx.lineTo(bx1 - 6, by0); ctx.stroke();
+  ctx.shadowColor = "#7fe6ff"; ctx.shadowBlur = 10;
+  ctx.strokeStyle = "rgba(127,230,255," + (0.55 + 0.25 * Math.sin(horloge * 6)) + ")"; ctx.lineWidth = 3;
+  ctx.setLineDash([10, 4]); ctx.lineDashOffset = -horloge * 40;
+  ctx.beginPath(); ctx.moveTo(bx0 + 8, by0); ctx.lineTo(bx1 - 8, by0); ctx.stroke();
   ctx.restore();
 
   // trémie de lancement
-  const cx = A.entree;
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
-  ctx.beginPath(); ctx.moveTo(cx - 52, 2); ctx.lineTo(cx + 52, 2); ctx.lineTo(cx + 24, 44); ctx.lineTo(cx - 24, 44); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = T.mur2;
-  ctx.beginPath(); ctx.moveTo(cx - 50, 0); ctx.lineTo(cx + 50, 0); ctx.lineTo(cx + 22, 40); ctx.lineTo(cx - 22, 40); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = T.mur;
-  ctx.beginPath(); ctx.moveTo(cx - 44, 0); ctx.lineTo(cx + 44, 0); ctx.lineTo(cx + 18, 34); ctx.lineTo(cx - 18, 34); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = T.panneau; ctx.fillRect(cx - 18, 34, 36, 8);
-  if (S.file.length) {
-    ctx.fillStyle = T.panneau; ctx.font = "14px 'Lilita One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("×" + S.file.length, cx, 16);
-  }
+  dessinerTremie(A.entree, T);
 
   // emplacements et tremplins
-  for (const e of A.emplacements) {
-    const s = A.segs[e.seg], niv = S.tremplins[e.i], ins = 7;
-    const x0 = s.ax + s.tx * e.d0 + s.nx * ins, y0 = s.ay + s.ty * e.d0 + s.ny * ins;
-    const x1 = s.ax + s.tx * e.d1 + s.nx * ins, y1 = s.ay + s.ty * e.d1 + s.ny * ins;
-    if (!niv) {
-      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
-      continue;
-    }
-    const c = COUL_TREMPLIN[(niv - 1) % COUL_TREMPLIN.length];
-    ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.strokeStyle = e.flash > 0 ? mix(c, "#ffffff", e.flash) : c; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x0 + s.nx * 2, y0 + s.ny * 2); ctx.lineTo(x1 + s.nx * 2, y1 + s.ny * 2); ctx.stroke();
-    // pastille de niveau
-    const mx = e.cx + s.nx * 17, my = e.cy + s.ny * 17;
-    ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.beginPath(); ctx.arc(mx, my, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = c; ctx.font = "11px 'Lilita One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(niv, mx, my + 0.5);
-  }
+  for (const e of A.emplacements) dessinerTremplin(e);
 
-  // champignons rebondisseurs
+  // turbines rebondissantes
   for (const b of A.bumpers) {
-    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, b.r + 3, 0, 7); ctx.fill();
-    ctx.fillStyle = T.mur2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, 7); ctx.fill();
-    ctx.fillStyle = b.flash > 0 ? mix(T.acc, "#ffffff", b.flash) : T.acc; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.beginPath(); ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.35, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.arc(b.x + 2, b.y + 4, b.r + 5, 0, 7); ctx.fill();
+    const g = ctx.createLinearGradient(b.x - b.r, b.y - b.r, b.x + b.r, b.y + b.r);
+    g.addColorStop(0, mix(T.mur, "#ffffff", 0.5)); g.addColorStop(1, T.mur2);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, 0, 7); ctx.fill();
+    ctx.fillStyle = b.flash > 0 ? mix(T.acc, "#ffffff", b.flash) : T.acc;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+    ctx.fillStyle = "#15191d"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 3.5, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(horloge * 3);
+    ctx.fillStyle = "#6f7a84";
+    for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(b.r - 4, -4); ctx.lineTo(b.r - 4, 3); ctx.fill(); }
+    ctx.restore();
+    rivet(ctx, b.x, b.y, 3.2);
   }
 
   // traînées
   ctx.lineCap = "round";
   for (const p of pieces) {
     if (p.trace.length < 4) continue;
-    const c = RANGS[Math.min(p.rang, RANGS.length - 1)][1];
-    ctx.strokeStyle = c; ctx.globalAlpha = 0.25; ctx.lineWidth = p.r * 0.7;
+    ctx.strokeStyle = RANGS[Math.min(p.rang, RANGS.length - 1)][1]; ctx.globalAlpha = 0.22; ctx.lineWidth = p.r * 0.6;
     ctx.beginPath(); ctx.moveTo(p.trace[0], p.trace[1]);
     for (let k = 2; k < p.trace.length; k += 2) ctx.lineTo(p.trace[k], p.trace[k + 1]);
     ctx.stroke(); ctx.globalAlpha = 1;
   }
-  // pièces
   for (const p of pieces) dessinerPiece(p);
 
   // étincelles, ondes, gains
   for (const s of etincelles) {
     ctx.globalAlpha = 1 - s.t / 0.45; ctx.fillStyle = s.c;
-    ctx.fillRect(s.x - 1.5, s.y - 1.5, 3, 3);
+    ctx.fillRect(s.x - 1.2, s.y - 1.2, 2.4, 2.4);
   }
   ctx.globalAlpha = 1;
   for (const o of ondes) {
@@ -501,32 +527,99 @@ function dessiner() {
     ctx.beginPath(); ctx.arc(o.x, o.y, 10 + o.t * 140, 0, 7); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  ctx.font = "13px 'Lilita One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "12px " + POLICE; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const t of textes) {
-    const a = 1 - t.t / 0.8, y = t.y - 10 - t.t * 40;
-    ctx.globalAlpha = a; ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillText(t.txt, t.x + 1, y + 1);
-    ctx.fillStyle = "#fff8e7"; ctx.fillText(t.txt, t.x, y);
+    const y = t.y - 10 - t.t * 40;
+    ctx.globalAlpha = 1 - t.t / 0.8; ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillText(t.txt, t.x + 1, y + 1);
+    ctx.fillStyle = "#ffcf3f"; ctx.fillText(t.txt, t.x, y);
   }
   ctx.globalAlpha = 1;
 }
+
+function dessinerTremie(cx, T) {
+  // conduit
+  ctx.fillStyle = "#0a0d10"; ctx.fillRect(cx - 17, 28, 34, 26);
+  const gc = ctx.createLinearGradient(cx - 17, 0, cx + 17, 0);
+  gc.addColorStop(0, "#5d6873"); gc.addColorStop(0.35, "#cfd6dc"); gc.addColorStop(1, "#4b5560");
+  ctx.fillStyle = gc; ctx.fillRect(cx - 19, 30, 6, 22); ctx.fillRect(cx + 13, 30, 6, 22);
+  ctx.fillRect(cx - 22, 46, 44, 7);
+  // caisson
+  const gb = ctx.createLinearGradient(0, 0, 0, 30);
+  gb.addColorStop(0, "#e2e7eb"); gb.addColorStop(0.5, "#a9b3bc"); gb.addColorStop(1, "#6f7a84");
+  ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(cx - 54, 2, 110, 32);
+  ctx.fillStyle = gb; ctx.fillRect(cx - 56, 0, 112, 30);
+  // bande de danger
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - 56, 22, 112, 8); ctx.clip();
+  ctx.fillStyle = T.acc; ctx.fillRect(cx - 56, 22, 112, 8);
+  ctx.fillStyle = "#15191d";
+  for (let x = cx - 64; x < cx + 60; x += 12) { ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x + 6, 30); ctx.lineTo(x + 14, 22); ctx.lineTo(x + 8, 22); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = "#2c333a"; ctx.lineWidth = 1; ctx.strokeRect(cx - 56, 0, 112, 30);
+  rivet(ctx, cx - 50, 6, 2); rivet(ctx, cx + 50, 6, 2);
+  // compteur
+  ctx.fillStyle = "#06090c"; ctx.fillRect(cx - 24, 4, 48, 15);
+  ctx.fillStyle = S.file.length ? "#ffcf3f" : "#3a434c";
+  ctx.font = "11px " + POLICE; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(S.file.length ? "×" + S.file.length : "PRÊT", cx, 12);
+  // voyant
+  ctx.fillStyle = S.file.length ? "#5cff7a" : "#1f4a2a";
+  ctx.beginPath(); ctx.arc(cx + 38, 11, 3.5, 0, 7); ctx.fill();
+}
+
+function dessinerTremplin(e) {
+  const s = A.segs[e.seg], niv = S.tremplins[e.i], ins = 4, long = e.d1 - e.d0;
+  ctx.save();
+  // repère local : x le long du mur, y vers l'intérieur de l'arène
+  ctx.translate(s.ax + s.tx * e.d0 + s.nx * ins, s.ay + s.ty * e.d0 + s.ny * ins);
+  ctx.transform(s.tx, s.ty, s.nx, s.ny, 0, 0);
+  if (!niv) {
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.strokeRect(0, 0, long, 7);
+    ctx.restore(); return;
+  }
+  const c = COUL_TREMPLIN[(niv - 1) % COUL_TREMPLIN.length];
+  // supports
+  ctx.fillStyle = "#2c333a"; ctx.fillRect(5, -2, 5, 7); ctx.fillRect(long - 10, -2, 5, 7);
+  // barre à bandes
+  ctx.fillStyle = "#0a0d10"; ctx.fillRect(-1, 2, long + 2, 10);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 3, long, 8); ctx.clip();
+  ctx.fillStyle = c; ctx.fillRect(0, 3, long, 8);
+  ctx.fillStyle = "#15191d";
+  for (let x = -10; x < long + 10; x += 12) { ctx.beginPath(); ctx.moveTo(x, 11); ctx.lineTo(x + 5, 11); ctx.lineTo(x + 13, 3); ctx.lineTo(x + 8, 3); ctx.fill(); }
+  ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(0, 10, long, 1.2);
+  if (e.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${e.flash * 0.8})`; ctx.fillRect(0, 3, long, 8); }
+  ctx.restore();
+  ctx.restore();
+  // plaque de niveau
+  const mx = e.cx + s.nx * 21, my = e.cy + s.ny * 21;
+  ctx.fillStyle = "#06090c"; ctx.fillRect(mx - 8, my - 6.5, 16, 13);
+  ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(mx - 8, my - 6.5, 16, 13);
+  ctx.fillStyle = c; ctx.font = "9px " + POLICE; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(niv, mx, my + 0.5);
+}
+
 function dessinerPiece(p) {
   const [bord, face, txt] = RANGS[Math.min(p.rang, RANGS.length - 1)];
   const r = p.r * (p.pop > 0 ? 1 + p.pop * 0.8 : 1), x = p.x, y = p.y;
-  ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.arc(x + 1.5, y + 2.5, r, 0, 7); ctx.fill();
-  ctx.fillStyle = bord; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-  ctx.fillStyle = face; ctx.beginPath(); ctx.arc(x - 0.6, y - 1, r * 0.84, 0, 7); ctx.fill();
-  ctx.strokeStyle = bord; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x - 0.6, y - 1, r * 0.6, 0, 7); ctx.stroke();
-  if (p.rang >= RANGS.length - 1) { // pièces légendaires : couronne d'étoiles
+  ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.arc(x + 1.5, y + 2.5, r, 0, 7); ctx.fill();
+  const gb = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+  gb.addColorStop(0, face); gb.addColorStop(1, bord);
+  ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  const gf = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 0.85);
+  gf.addColorStop(0, mix(face, "#ffffff", 0.55)); gf.addColorStop(0.6, face); gf.addColorStop(1, mix(face, bord, 0.6));
+  ctx.fillStyle = gf; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, 7); ctx.fill();
+  ctx.strokeStyle = bord; ctx.lineWidth = 1.2; ctx.setLineDash([1.5, 2]);
+  ctx.beginPath(); ctx.arc(x, y, r * 0.9, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  if (p.rang >= RANGS.length - 1) {
     for (let k = 0; k < 6; k++) { const a = horloge * 2 + k * Math.PI / 3; ctx.fillStyle = "#fff"; ctx.fillRect(x + Math.cos(a) * r * 1.15 - 1, y + Math.sin(a) * r * 1.15 - 1, 2, 2); }
   }
-  ctx.fillStyle = txt; ctx.font = `${Math.round(r * 0.85)}px 'Lilita One', sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(fmt(valeurPiece(p.rang)), x - 0.6, y);
-  ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(x - r * 0.4, y - r * 0.45, r * 0.17, 0, 7); ctx.fill();
+  ctx.fillStyle = txt; ctx.font = `${Math.round(r * 0.78)}px ${POLICE}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(fmt(valeurPiece(p.rang)), x, y + 0.5);
 }
 function mix(a, b, k) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const c = s => Math.round(((pa >> s) & 255) * (1 - k) + ((pb >> s) & 255) * k);
-  return `rgb(${c(16)},${c(8)},${c(0)})`;
+  return "#" + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, "0");
 }
 
 /* ---------- Interface ---------- */
@@ -578,7 +671,7 @@ function carte(titre, corpsHTML, boutons) {
   $("cartePied").innerHTML = "";
   for (const b of boutons) {
     const el = document.createElement("button");
-    el.className = "bouton" + (b.second ? " second" : ""); el.textContent = b.txt;
+    el.className = "bouton" + (b.second ? "" : " fort"); el.textContent = b.txt;
     el.addEventListener("click", b.action); $("cartePied").append(el);
   }
   $("voile").hidden = false;
@@ -590,7 +683,7 @@ function ouvrirAtelier() {
   const lignes = ATELIER.map(u => {
     const n = S.amelio[u.id], fini = n >= u.max, prix = u.prix(n);
     return `<div class="ligne"><div><b>${u.nom} · niv. ${n}</b><small>${u.desc(n)}</small></div>
-      <button class="bouton" data-u="${u.id}" ${fini || S.gemmes < prix ? "disabled" : ""}>${fini ? "Max" : `${prix} <svg><use href="#i-gemme"/></svg>`}</button></div>`;
+      <button class="bouton fort" data-u="${u.id}" ${fini || S.gemmes < prix ? "disabled" : ""}>${fini ? "Max" : `${prix} <svg><use href="#i-gemme"/></svg>`}</button></div>`;
   }).join("");
   carte("Atelier", `<p>Les gemmes s'obtiennent aux paliers de chaque arène. Les améliorations de l'atelier sont permanentes.</p>${lignes}
     <div class="ligne"><div><b>Son</b><small>Petits tintements à chaque rebond</small></div>
@@ -674,7 +767,7 @@ function gainsAbsence() {
 
 /* ---------- Démarrage ---------- */
 function demarrerPartie() {
-  A = construireArene(S.niveau);
+  A = construireArene(S.niveau); decorSale = true;
   const t = A.emplacements.map((e, i) => S.tremplins[i] || 0);
   for (let i = A.emplacements.length; i < S.tremplins.length; i++) t[i % t.length] += S.tremplins[i] || 0;
   if (!t.some(n => n > 0)) t[0] = 1;
@@ -696,7 +789,7 @@ function demarrer(donnees) {
 window.claude?.hot?.snapshot?.(() => serialiser());
 if (window.claude?.hot?.ready) window.claude.hot.ready(demarrer); else demarrer(null);
 
-if ("serviceWorker" in navigator && location.protocol === "https:") {
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/RebondorApp/.test(navigator.userAgent)) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
