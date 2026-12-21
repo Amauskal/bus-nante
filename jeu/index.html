@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Rebondor</title>
-<meta name="claude:search" content="Rebondor est un jeu d'arcade idle : des pièces rebondissent dans une arène fermée et chaque rebond sur un tremplin rapporte de l'argent. Le joueur ajoute des pièces, fusionne deux pièces identiques en une pièce plus précieuse et améliore ses tremplins pour passer aux arènes suivantes. Style métallique et industriel : plaques d'acier rivetées, poutres, bandes de danger, une finition de métal par arène.">
+<meta name="claude:search" content="Rebondor est un jeu d'arcade idle façon usine : un distributeur dépose des pièces sur un tapis roulant qui les verse dans une cage où chaque rebond sur un tremplin rapporte. Un électro-aimant et une presse hydraulique fusionnent deux pièces identiques, un manomètre déclenche une surchauffe aux gains doublés. Style métallique et industriel : acier riveté, bandes de danger, gyrophares.">
 <meta name="theme-color" content="#1b2229">
 <meta name="description" content="Fais rebondir tes pièces, fusionne-les et améliore tes tremplins.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,10 +66,6 @@ footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;posit
 .action.pret{animation:pouls 1.4s ease-in-out infinite}
 @keyframes pouls{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #0a0d10,0 0 0 3px var(--acc),0 0 16px var(--acc)}}
 .bande{background:repeating-linear-gradient(135deg,var(--acc) 0 9px,#15191d 9px 18px)}
-#cadeau{position:absolute;left:0;top:-14px;font:13px var(--titre);color:#15191d;border-radius:6px;padding:3px;box-shadow:0 3px 0 #0a0d10}
-#cadeau span.int{display:flex;gap:6px;align-items:center;background:var(--acc);border-radius:4px;padding:5px 10px;min-height:28px}
-#cadeau[disabled]{filter:grayscale(1) brightness(.7)}
-#cadeau svg{width:15px;height:15px}
 #suivant{position:absolute;right:0;top:-18px;font:15px var(--titre);color:#15191d;border-radius:7px;padding:3px;white-space:nowrap;animation:pouls 1.2s infinite;box-shadow:0 3px 0 #0a0d10}
 #suivant span{display:block;background:var(--acc);border-radius:5px;padding:8px 14px;text-transform:uppercase;letter-spacing:.03em}
 [hidden]{display:none!important}
@@ -99,7 +95,6 @@ footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;posit
   <symbol id="i-piece" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c98a12"/><circle cx="12" cy="11" r="9.5" fill="#ffd34d"/><circle cx="12" cy="11" r="6.2" fill="none" stroke="#c98a12" stroke-width="1.6"/><path d="M12 7.3l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#c98a12"/></symbol>
   <symbol id="i-gemme" viewBox="0 0 24 24"><path d="M5 4h14l4 6-11 12L1 10z" fill="#4fd6ff"/><path d="M1 10h22L12 22z" fill="#1f9fd1"/><path d="M8 4l-2 6h12l-2-6" fill="#a6ecff"/></symbol>
   <symbol id="i-cle" viewBox="0 0 24 24"><path d="M14.5 3.2a5.5 5.5 0 0 0-5.3 7l-6.4 6.4a1.9 1.9 0 0 0 2.7 2.7l6.4-6.4a5.5 5.5 0 0 0 7-5.3l-3 3-3.2-1-1-3.2z" fill="currentColor"/></symbol>
-  <symbol id="i-cadeau" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="currentColor"/><rect x="2" y="6" width="20" height="5" rx="1.5" fill="currentColor"/><path d="M12 6v15" stroke="#15191d" stroke-width="2.4"/><path d="M12 6c-2-4-7-4-6-1s6 1 6 1 5 2 6-1-4-3-6 1z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
 <div id="app">
@@ -115,10 +110,9 @@ footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;posit
     </div>
   </header>
 
-  <div id="scene"><canvas id="toile" aria-label="Arène : touche l'écran pour faire sauter les pièces"></canvas></div>
+  <div id="scene"><canvas id="toile" aria-label="Usine et cage : touche la cage pour faire sauter les pièces, touche une caisse pour l'ouvrir"></canvas></div>
 
   <footer>
-    <button id="cadeau" class="bande"><span class="int"><svg><use href="#i-cadeau"/></svg><span id="cadeauTxt">Cadeau</span></span></button>
     <button id="suivant" class="bande" hidden><span>Arène suivante</span></button>
     <button class="action plaque" id="btnTremplin">
       <span class="nom" id="nomTremplin">Tremplin</span>

@@ -17,7 +17,7 @@ La page est une web app installable (PWA) : `manifest.webmanifest` et `sw.js` (s
 
 ## Jeu « Rebondor »
 
-Dossier `jeu/`, publié à l'adresse `…/jeu/` : petit jeu idle où des pièces rebondissent dans une arène ; chaque rebond sur un tremplin rapporte. On ajoute des pièces, on fusionne deux pièces identiques en une plus précieuse et on renforce les tremplins pour passer aux arènes suivantes (six formes, six finitions de métal). Installable sur Android comme la page des bus (Chrome, menu ⋮ → « Installer l'application »), et jouable hors connexion. La partie est sauvegardée dans le navigateur. Police Russo One (licence SIL Open Font License 1.1).
+Dossier `jeu/`, publié à l'adresse `…/jeu/` : petit jeu idle façon usine. Un distributeur dépose les pièces sur un tapis roulant qui les verse dans la cage, où chaque rebond sur un tremplin rapporte. Pour fusionner deux pièces identiques, un électro-aimant les sort de la cage et une presse hydraulique les écrase en une pièce plus précieuse. Un manomètre monte à chaque rebond : dans le rouge, surchauffe et gains doublés. Des caisses bonus passent sur le tapis (à toucher pour les ouvrir). Six formes de cage, six finitions de métal. Installable sur Android comme la page des bus (Chrome, menu ⋮ → « Installer l'application »), et jouable hors connexion. La partie est sauvegardée dans le navigateur. Police Russo One (licence SIL Open Font License 1.1).
 
 Version APK (application Android autonome, sans navigateur) : `android/construire-apk.sh` construit `android/rebondor.apk` à partir de `jeu/` (SDK Android : `platforms;android-35` et `build-tools;35.0.0`). L'appli affiche le jeu dans une WebView ; la clé de signature `android/rebondor.keystore` est créée au premier lancement et reste hors du dépôt.
 
